@@ -64,8 +64,15 @@ const frame = () => {
 if (!reduced) { addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(frame); }, { passive: true }); addEventListener("resize", frame); }
 frame();
 
-// reels: Instagram loads only when someone presses play
+// reels: the video (or Instagram) loads only when someone presses play
 $$(".poster").forEach((b) => b.addEventListener("click", () => {
+  if (b.dataset.video) { // our own video file plays right here, also where Instagram is blocked
+    const v = document.createElement("video");
+    Object.assign(v, { src: b.dataset.video, controls: true, autoplay: true, playsInline: true, title: b.dataset.title });
+    if (b.dataset.poster) v.poster = b.dataset.poster;
+    b.replaceWith(v);
+    return;
+  }
   const f = document.createElement("iframe");
   f.src = `https://www.instagram.com/reel/${b.dataset.reel}/embed`; f.title = b.dataset.title; f.allow = "autoplay; encrypted-media";
   b.replaceWith(f);
