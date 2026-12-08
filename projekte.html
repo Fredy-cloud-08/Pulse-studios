@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projekte · PULSE</title>
-<meta name="description" content="Projekte von PULSE: die Website photographes by KDL für einen Sportfotografen.">
-<meta name="claude:search" content="Projektseite in Elfenbein und Gold: Die Website photographes by KDL läuft als Diashow auf einem Laptop, daneben ein Handy, darunter Reiter für die einzelnen Bildschirme, die Fakten zum Projekt und grosse Bildschirmfotos, die sich beim Scrollen wie ein Vorhang öffnen.">
+<meta name="description" content="Projekte von PULSE: Websites und Social-Media-Content für unsere Kunden.">
+<meta name="claude:search" content="Projektübersicht: grosse Karten mit Titelbild, Leistungs-Etiketten in Blau oder Pfirsich, Kunde und Jahr, filterbar nach Webdesign und Social Media. Jede Karte führt zu einer eigenen Projektseite. Eine gestrichelte Karte lädt ein, das eigene Projekt anzufragen.">
 <link rel="icon" href="img/logo.png">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="site.css">
 <script>document.documentElement.classList.add('js')</script>
@@ -21,58 +22,22 @@
   <button class="menu" type="button" aria-label="Menü" aria-expanded="false"><i></i><i></i></button>
 </nav>
 
-<header class="ph"><div class="wrap">
+<header class="ph"><div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div><div class="wrap">
   <p class="label rv">Projekte</p>
   <h1 class="h1"><span class="mask"><span style="--d:0.00s">Echte Arbeit.</span></span><span class="mask"><span style="--d:0.12s"><em>Live</em> im Netz.</span></span></h1>
-  <div class="ph-row rv" style="--d:.3s"><p class="lead">Hier zeigen wir, was wir gebaut haben. Jedes Projekt ist online und kann angeklickt werden.</p><small>01 Projekt · 2026</small></div>
+  <div class="ph-row rv" style="--d:.3s"><p class="lead">Hier zeigen wir, was wir gebaut und gedreht haben. Jedes Projekt hat eine eigene Seite mit allen Details.</p></div>
 </div></header>
 
 <section class="band tight"><div class="wrap">
-  <div class="case-dev rv" aria-label="Bildschirmfotos der Website photographes by KDL">
-    <div class="laptop">
-      <div class="lt-screen"><div class="slides" id="slides">
-        <img src="img/work/kdl-1.jpg" alt="Startseite: Kamerasucher mit Autofokus" class="on">
-        <img src="img/work/kdl-2.jpg" alt="Scroll-Geschichte: Ein Spieltag in der Halle" loading="lazy">
-        <img src="img/work/kdl-3.jpg" alt="3D-Karussell mit Highlights" loading="lazy">
-        <img src="img/work/kdl-4.jpg" alt="Galerie mit Filter" loading="lazy">
-        <img src="img/work/kdl-5.jpg" alt="Seite Über mich" loading="lazy">
-      </div></div>
-      <div class="lt-base"></div>
-    </div>
-    <div class="case-phone"><div><img src="img/work/kdl-m.jpg" alt="Die Website auf dem Handy" loading="lazy"></div></div>
-  </div>
-  <div class="tabs" id="tabs" role="group" aria-label="Bildschirm wählen">
-    <button type="button" class="on">Startseite</button><button type="button">Spieltag</button><button type="button">Highlights</button><button type="button">Galerie</button><button type="button">Über mich</button>
-  </div>
-  <div class="case-txt">
-    <div>
-      <p class="label rv">Webdesign · Sportfotografie</p>
-      <h2 class="h2"><span class="mask"><span style="--d:0.00s">photographes</span></span><span class="mask"><span style="--d:0.12s">by <em>KDL</em></span></span></h2>
-      <p class="rv">Portfolio für Kaspar, Sportfotograf. Die Seite fühlt sich an wie eine Kamera: Der Autofokus sucht den Spieler, der Verschluss löst aus, und beim Scrollen läuft man durch einen ganzen Spieltag.</p>
-      <a class="btn fill rv" href="https://www.kdl-photographes.ch" target="_blank" rel="noopener">Website besuchen <i>↗</i></a>
-    </div>
-    <ul class="meta rv" style="--d:.15s">
-      <li><span>Kunde</span><b>Kaspar, Sportfotografie</b></li>
-      <li><span>Leistung</span><b>Konzept, Design und Entwicklung, mobil optimiert, eigene Domain, bei Google auffindbar</b></li>
-      <li><span>Highlights</span><b>Kamerasucher-Startbild, Scroll-Spieltag, 3D-Halle, Galerie</b></li>
-      <li><span>Online</span><b><a href="https://www.kdl-photographes.ch" target="_blank" rel="noopener">kdl-photographes.ch</a></b></li>
-    </ul>
-  </div>
+  <div class="filters rv" role="group" aria-label="Projekte filtern"><button type="button" data-f="all" aria-pressed="true">Alle</button><button type="button" data-f="web" aria-pressed="false">Webdesign</button><button type="button" data-f="social" aria-pressed="false">Social Media</button></div>
+  <div class="pgrid" data-projects></div>
 </div></section>
 
-<section class="band tight"><div class="wrap screens">
-  <figure><div class="frame reveal"><img src="img/work/kdl-2.jpg" alt="Scroll-Geschichte: Ein Spieltag" loading="lazy"></div><figcaption>Ein Spieltag, erzählt beim Scrollen</figcaption></figure>
-  <figure><div class="frame reveal" style="--d:.15s"><img src="img/work/kdl-5.jpg" alt="Seite Über mich" loading="lazy"></div><figcaption>Über mich</figcaption></figure>
-  <figure><div class="frame reveal"><img src="img/work/kdl-4.jpg" alt="Galerie mit Filter" loading="lazy"></div><figcaption>Galerie mit Filter nach Sportart</figcaption></figure>
-</div></section>
-
-<section class="band dark cta"><div class="wrap">
+<section class="band dark cta"><div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div><div class="wrap" style="position:relative">
   <p class="label rv">Das nächste Projekt</p>
   <h2 class="h1"><span class="mask"><span style="--d:0.00s">Eures könnte</span></span><span class="mask"><span style="--d:0.12s">das <em>nächste</em> sein.</span></span></h2>
   <div class="btns rv"><a class="btn light" href="kontakt.html">Projekt anfragen <i>→</i></a></div>
 </div></section>
-
-<section class="band"><div class="wrap"><a class="next" href="ueber-uns.html"><p class="label rv" style="justify-content:center">Weiter</p><p class="h1 rv" style="font-family:var(--serif);font-weight:300;margin:0;line-height:1">Über uns →</p></a></div></section>
 
 <footer class="foot"><div class="wrap">
   <div class="foot-top">
@@ -82,9 +47,10 @@
     <div class="foot-col"><span>Team</span><a href="https://www.instagram.com/robinxbuehler/" target="_blank" rel="noopener">Robin Bühler</a><a href="https://www.instagram.com/_.08_.fredy/" target="_blank" rel="noopener">Frederik Lutz</a></div>
   </div>
   <p class="foot-name" aria-hidden="true">PULSE</p>
-  <div class="foot-row"><span>© 2026 PULSE · Robin Bühler &amp; Frederik Lutz</span><span>Bildnachweis: Porträts und Logo von PULSE, Fotos und Bildschirmfotos aus unseren Kundenprojekten mit Freigabe der Kunden (photographes by KDL: Fotos von Kaspar), alle Grafiken selbst gestaltet. Keine fremden Stockbilder.</span></div>
+  <div class="foot-row"><span>© 2026 PULSE · Robin Bühler &amp; Frederik Lutz</span><span>Bildnachweis: Porträts und Logo von PULSE. Bildschirmfotos aus unseren Kundenprojekten mit Freigabe der Kunden. Alle Grafiken, Illustrationen und die 3D-Villa selbst gestaltet. Keine fremden Stockbilder.</span></div>
 </div></footer>
 
+<script src="projects.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

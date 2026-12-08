@@ -1,4 +1,4 @@
-/* PULSE: curtain between pages, cursor, nav, line and image reveals, hero window, lit statement,
+/* PULSE: curtain between pages, cursor, nav, line and image reveals, hero scroll scene, lit statement,
    parallax, reels, project slideshow, mailto form. Every part checks that its page has it. */
 {
 const root = document.documentElement, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -39,11 +39,9 @@ const navState = () => { const y = scrollY; nav.classList.toggle("solid", y > 40
 addEventListener("scroll", navState, { passive: true }); navState();
 menu.addEventListener("click", () => { const o = nav.classList.toggle("open"); menu.setAttribute("aria-expanded", o); document.body.style.overflow = o ? "hidden" : ""; });
 
-const mq = $(".mq");
-if (mq) mq.insertAdjacentHTML("beforeend", mq.innerHTML);
 
 // scroll-driven parts, one rAF per frame
-const hero = $(".hero"), lit = $(".lit"), pars = $$("[data-par]");
+const hero = $(".hero"), cap = $(".h-cap"), lit = $(".lit"), pars = $$("[data-par]");
 if (lit) lit.innerHTML = lit.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(" ");
 const words = lit ? [...lit.querySelectorAll(".w")] : [];
 let raf = 0;
@@ -51,15 +49,11 @@ const frame = () => {
   raf = 0;
   const H = innerHeight, W = innerWidth;
   if (hero) {
-    const r = hero.getBoundingClientRect(), q = clamp(-r.top / (r.height - H), 0, 1), e = ss(clamp(q / .7, 0, 1));
-    const s = hero.style, w0 = Math.min(190, W * .4), h0 = w0 * .63;
-    s.setProperty("--w", (w0 + (W - w0) * e).toFixed(1) + "px");
-    s.setProperty("--h", (h0 + (H - h0) * e).toFixed(1) + "px");
-    s.setProperty("--top", (76 - 26 * e).toFixed(2) + "%");
-    s.setProperty("--r", e > .98 ? "0px" : (999 * (1 - e) ** 3 + 4).toFixed(0) + "px");
-    s.setProperty("--s", (1.5 - .5 * e).toFixed(3));
-    s.setProperty("--fade", (1 - clamp(q * 3, 0, 1)).toFixed(3));
-    s.setProperty("--cap", ss(clamp((q - .65) / .25, 0, 1)).toFixed(3));
+    // 0-.22 the wordmark steps back, .08-.62 website, reel and photo rise one after another, .6-.8 the caption
+    const r = hero.getBoundingClientRect(), q = clamp(-r.top / (r.height - H), 0, 1), st = hero.style;
+    const seg = (a, b) => ss(clamp((q - a) / (b - a), 0, 1)).toFixed(3);
+    st.setProperty("--a", seg(0, .22)); st.setProperty("--b1", seg(.08, .38)); st.setProperty("--b2", seg(.2, .5)); st.setProperty("--b3", seg(.32, .62)); st.setProperty("--c", seg(.6, .8));
+    cap.classList.toggle("on", q > .7);
   }
   if (lit) {
     const r = lit.getBoundingClientRect(), k = clamp((H * .8 - r.top) / (r.height + H * .3), 0, 1), n = Math.round(k * words.length);
