@@ -2,6 +2,7 @@
 {
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const lite = matchMedia("(pointer: coarse), (max-width: 760px)").matches;
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
 // headline words slide up one after another
@@ -38,7 +39,9 @@ for (let k = 0; k < BUCKETS; k++) {
   cols.push(`rgb(${c.map(Math.round).join(",")})`);
 }
 function heroBuild() {
-  W = hc.clientWidth; H = hc.clientHeight; DPR = Math.min(devicePixelRatio || 1, 2);
+  const w = hc.clientWidth, h = hc.clientHeight;
+  if (w === W && Math.abs(h - H) < 120 && pts.length) return; // iOS resizes while the address bar slides: keep the particles
+  W = w; H = h; DPR = Math.min(devicePixelRatio || 1, lite ? 1.5 : 2);
   hc.width = W * DPR; hc.height = H * DPR; hx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const o = document.createElement("canvas"); o.width = W; o.height = H;
   const g = o.getContext("2d");

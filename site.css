@@ -236,6 +236,8 @@ html:not(.js) .intro{display:none}
   .phone{border-radius:28px;padding:6px}.phone iframe{border-radius:22px}
   .p-out{font-size:12.5px}
 }
+/* phones: no live blur behind the nav, no repainting gradients */
+@media(pointer:coarse),(max-width:760px){.nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgb(19 19 23/.94)}.poster{animation:none}.phone{transition:none}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .js .rv,.split .w>span{opacity:1;transform:none}

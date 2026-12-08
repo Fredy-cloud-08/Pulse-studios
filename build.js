@@ -8,12 +8,13 @@ const browser = document.getElementById("browser"), slot = document.getElementBy
 const steps = [...document.querySelectorAll("#b-steps li")], prog = document.getElementById("b-prog");
 const head = stage.querySelector(".b-head"), stepList = document.getElementById("b-steps");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const lite = matchMedia("(pointer: coarse), (max-width: 760px)").matches; // phones: no blur glows, fewer fireflies, lower resolution
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 const lerp = (a, b, t) => a + (b - a) * t;
 const ss = (t) => t * t * (3 - 2 * t);
 const C = { coral: "#ff5a36", coralD: "#c63d1f", mint: "#8ff0d6", wallA: "#ece6da", wallB: "#bdb5a6", slab: "#2a2a33", slabTop: "#34343e" };
 
-let W = 0, H = 0, DPR = 1, p = 0, shown = 0, view = { x: 0, y: 0, s: 1 }, visible = false, raf = 0;
+let W = 0, H = 0, DPR = 1, p = 0, target = 0, slotR = { x: 0, y: 0, w: 1, h: 1 }, shown = 0, view = { x: 0, y: 0, s: 1 }, visible = false, raf = 0;
 const P = (x, y, z) => [view.x + (x - y) * view.s * .866, view.y + (x + y) * view.s * .5 - z * view.s];
 function poly(pts, fill, stroke, a = 1, lw = 1.5) {
   if (a <= 0) return;
@@ -46,34 +47,43 @@ function tree(x, y, h, t, col, colD) {
 }
 const seg = (a, b) => ss(clamp((p - a) / (b - a), 0, 1));
 const TREES = [[8.7, 1.6, 2.6, .0, 1], [9.2, 4, 2, .06, 0], [1, 5.2, 2.2, .12, 0], [8.6, 8.8, 2.4, .1, 1], [3.4, 9.3, 1.8, .16, 0], [1.2, 8.6, 2.8, .04, 1], [5.4, 1.1, 1.6, .2, 0]];
-const FLIES = Array.from({ length: 34 }, () => [Math.random() * 10, Math.random() * 10, Math.random(), .4 + Math.random() * .8]);
+const FLIES = Array.from({ length: lite ? 16 : 34 }, () => [Math.random() * 10, Math.random() * 10, Math.random(), .4 + Math.random() * .8]);
 
+// the sun glow as a sprite, drawn once: a gradient per frame is costly on phones
+const sun = document.createElement("canvas"); sun.width = sun.height = 128;
+{ const sg = sun.getContext("2d"), gr = sg.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,90,54,.45)"); gr.addColorStop(1, "rgba(255,90,54,0)"); sg.fillStyle = gr; sg.fillRect(0, 0, 128, 128); }
+function measure() {
+  const sr = stage.getBoundingClientRect(), rr = slot.getBoundingClientRect();
+  slotR = { x: rr.left - sr.left, y: rr.top - sr.top, w: rr.width, h: rr.height };
+}
 function resize() {
-  W = stage.clientWidth; H = stage.clientHeight; DPR = Math.min(devicePixelRatio || 1, 2);
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (w === W && h === H) return;
+  W = w; H = h; DPR = Math.min(devicePixelRatio || 1, lite ? 1.5 : 2);
   cv.width = W * DPR; cv.height = H * DPR;
+  measure();
 }
 function draw(now) {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.clearRect(0, 0, W, H);
-  const sr = stage.getBoundingClientRect(), rr = slot.getBoundingClientRect();
-  const m = seg(.8, .92);
+  const rr = slotR, m = seg(.8, .92);
   // view: big in the stage, then fitted into the browser's picture slot
-  const S1 = Math.min(W * .045, H * .056), S2 = Math.min(rr.width / 14, rr.height / 11.5);
+  const S1 = Math.min(W * .045, H * .056), S2 = Math.min(rr.w / 14, rr.h / 11.5);
   const c1x = W < 760 ? W * .5 : W * .62, c1y = W < 760 ? H * .56 : H * .54;
-  const c2x = rr.left - sr.left + rr.width / 2, c2y = rr.top - sr.top + rr.height * .54;
+  const c2x = rr.x + rr.w / 2, c2y = rr.y + rr.h * .54;
   view.s = lerp(S1, S2, m);
   view.x = lerp(c1x, c2x, m); view.y = lerp(c1y, c2y, m) - 3.2 * view.s;
   // the frame closes in on the slot
-  const cl = { x: lerp(0, rr.left - sr.left, m), y: lerp(0, rr.top - sr.top, m), w: lerp(W, rr.width, m), h: lerp(H, rr.height, m), r: lerp(0, 20, m) };
+  const cl = { x: lerp(0, rr.x, m), y: lerp(0, rr.y, m), w: lerp(W, rr.w, m), h: lerp(H, rr.h, m), r: lerp(0, 20, m) };
   g.save(); g.beginPath(); g.roundRect ? g.roundRect(cl.x, cl.y, cl.w, cl.h, [0, 0, cl.r, W < 1000 ? cl.r : 0]) : g.rect(cl.x, cl.y, cl.w, cl.h); g.clip();
-  if (m > 0) { const bg = g.createRadialGradient(c2x, c2y, 0, c2x, c2y, cl.w); bg.addColorStop(0, "#22202a"); bg.addColorStop(1, "#0e0e12"); g.globalAlpha = m; g.fillStyle = bg; g.fillRect(cl.x, cl.y, cl.w, cl.h); g.globalAlpha = 1; }
+  if (m > 0) { g.globalAlpha = m; g.fillStyle = "#141318"; g.fillRect(cl.x, cl.y, cl.w, cl.h); g.globalAlpha = 1; }
 
   const t = now / 1000;
   const grid = seg(0, .1), slab = seg(.1, .2), walls = seg(.2, .4), fill = seg(.34, .46), roof = seg(.46, .58), win = seg(.55, .62), env = seg(.6, .78);
   const crane = seg(.08, .16) * (1 - seg(.56, .66));
 
   // sun behind everything, once the garden comes
-  if (env > 0) { const [sx, sy] = P(1.5, 1.5, 8); const sg = g.createRadialGradient(sx, sy, 0, sx, sy, view.s * 6); sg.addColorStop(0, `rgba(255,90,54,${.45 * env})`); sg.addColorStop(1, "rgba(255,90,54,0)"); g.fillStyle = sg; g.fillRect(sx - view.s * 6, sy - view.s * 6, view.s * 12, view.s * 12); }
+  if (env > 0) { const [sx, sy] = P(1.5, 1.5, 8), r = view.s * 6; g.globalAlpha = env; g.drawImage(sun, sx - r, sy - r, r * 2, r * 2); g.globalAlpha = 1; }
 
   // plot: blueprint grid that turns into a lawn
   poly([[0, 0, 0], [10, 0, 0], [10, 10, 0], [0, 10, 0]], env > 0 ? `rgba(20,52,44,${.35 + .65 * env})` : null, null, grid * .9 + .1 * env);
@@ -110,7 +120,7 @@ function draw(now) {
     // windows and door, cut once the walls are up
     const cut = clamp(walls * 2 - 1, 0, 1), glow = win * (.85 + .15 * Math.sin(t * 3));
     const wcol = win > 0 ? `rgba(143,240,214,${.25 + .75 * glow})` : "#24242c";
-    g.shadowColor = C.mint; g.shadowBlur = 18 * win;
+    g.shadowColor = C.mint; g.shadowBlur = lite ? 0 : 18 * win;
     [[2.5, 3.6], [4.1, 5.1]].forEach(([a, b]) => poly([[a, 7, 1.5], [b, 7, 1.5], [b, 7, 2.6], [a, 7, 2.6]], wcol, null, cut * fill));
     poly([[7, 3.6, 1.5], [7, 5.4, 1.5], [7, 5.4, 2.6], [7, 3.6, 2.6]], wcol, null, cut * fill);
     g.shadowBlur = 0;
@@ -131,7 +141,7 @@ function draw(now) {
   // garden: path, lamps, front trees, fireflies
   if (env > 0) {
     for (let i = 0; i < 4; i++) { const y = 7.6 + i * .65; poly([[5.85, y, 0], [6.45, y, 0], [6.45, y + .4, 0], [5.85, y + .4, 0]], "#cfc6b6", null, clamp(env * 4 - i * .5, 0, 1)); }
-    [[5.2, 9.4], [7.2, 9.4]].forEach(([x, y]) => { const a = clamp(env * 2 - 1, 0, 1); line([x, y, 0], [x, y, 1.2], "#77737f", a, 2); g.shadowColor = C.mint; g.shadowBlur = 16; poly([[x - .12, y, 1.2], [x + .12, y, 1.2], [x + .12, y, 1.45], [x - .12, y, 1.45]], C.mint, null, a); g.shadowBlur = 0; });
+    [[5.2, 9.4], [7.2, 9.4]].forEach(([x, y]) => { const a = clamp(env * 2 - 1, 0, 1); line([x, y, 0], [x, y, 1.2], "#77737f", a, 2); g.shadowColor = C.mint; g.shadowBlur = lite ? 0 : 16; poly([[x - .12, y, 1.2], [x + .12, y, 1.2], [x + .12, y, 1.45], [x - .12, y, 1.45]], C.mint, null, a); g.shadowBlur = 0; });
     TREES.forEach(([x, y, h, d, c]) => { if (x + y >= 11) tree(x, y, h, (env - d) / (1 - d), c ? "#ff8a6a" : "#58c7a8", c ? "#d9573a" : "#2f8f78"); });
     g.fillStyle = C.mint;
     FLIES.forEach(([x, y, o, sp]) => { const z = ((t * sp * .4 + o) % 1) * 6, [fx, fy] = P(x, y, z); g.globalAlpha = env * Math.sin(Math.PI * (z / 6)) * .9; g.beginPath(); g.arc(fx, fy, Math.max(1.2, view.s * .06), 0, 7); g.fill(); });
@@ -140,6 +150,9 @@ function draw(now) {
   g.restore();
 
   // overlays
+  const key = p.toFixed(3);
+  if (key === styled) return;
+  styled = key;
   browser.style.opacity = seg(.78, .88).toFixed(3);
   browser.classList.toggle("live", m > .95);
   browser.querySelector(".btn").tabIndex = m > .95 ? 0 : -1;
@@ -149,10 +162,20 @@ function draw(now) {
   if (n !== shown || !steps[n].classList.contains("on")) { shown = n; steps.forEach((s, i) => s.classList.toggle("on", i === n)); }
 }
 const progress = () => { const r = sec.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight), 0, 1); };
-const loop = (now) => { raf = 0; p = progress(); draw(now); if (visible && !reduced) raf = requestAnimationFrame(loop); };
+let last = 0, styled = "";
+const loop = (now) => {
+  raf = 0;
+  target = progress();
+  const dt = Math.min((now - (last || now)) / 1000, .05); last = now;
+  p = reduced || Math.abs(target - p) < .0005 ? target : p + (target - p) * (1 - Math.exp(-dt * 9));
+  draw(now);
+  // keep animating while gliding or while the garden lives; otherwise sleep until the next scroll
+  if (visible && !reduced && (p !== target || p > .6)) raf = requestAnimationFrame(loop); else last = 0;
+};
 const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
 new IntersectionObserver((en) => { visible = en[0].isIntersecting; kick(); }).observe(sec);
 addEventListener("scroll", kick, { passive: true });
-addEventListener("resize", () => { resize(); kick(); });
+addEventListener("resize", () => { resize(); measure(); kick(); });
 resize(); kick();
+if (document.fonts) document.fonts.ready.then(() => { measure(); kick(); });
 }
