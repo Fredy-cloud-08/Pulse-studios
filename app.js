@@ -83,6 +83,19 @@ addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(onScrol
 addEventListener("resize", onScroll);
 onScroll();
 
+// project slideshow: tabs pick a screen, it advances on its own while visible
+const slides = [...document.querySelectorAll("#slides img")], tabs = [...document.querySelectorAll("#tabs button")];
+let cur = 0, timer = 0, seen = false;
+const show = (i) => {
+  cur = (i + slides.length) % slides.length;
+  slides.forEach((s, j) => s.classList.toggle("on", j === cur));
+  tabs.forEach((t, j) => { t.classList.toggle("on", j === cur); t.setAttribute("aria-pressed", j === cur); });
+  clearTimeout(timer);
+  if (seen && !reduced) timer = setTimeout(() => show(cur + 1), 4500);
+};
+tabs.forEach((t, i) => t.addEventListener("click", () => show(i)));
+new IntersectionObserver((en) => { seen = en[0].isIntersecting; show(cur); }, { threshold: 0.3 }).observe(document.getElementById("slides"));
+
 // contact: opens the mail app with a prepared message
 const form = document.getElementById("form"), note = document.getElementById("note");
 form.addEventListener("submit", (e) => {
