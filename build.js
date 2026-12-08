@@ -1,0 +1,158 @@
+/* "So bauen wir": scrolling builds a house in isometric view. Plot, foundation, walls (as a
+   blueprint first, then solid), roof, garden and fireflies; then the canvas shrinks into a
+   browser window and the finished house becomes the hero image of a website you can click. */
+{
+const sec = document.getElementById("bau"), stage = document.getElementById("b-stage");
+const cv = document.getElementById("build-c"), g = cv.getContext("2d");
+const browser = document.getElementById("browser"), slot = document.getElementById("slot");
+const steps = [...document.querySelectorAll("#b-steps li")], prog = document.getElementById("b-prog");
+const head = stage.querySelector(".b-head"), stepList = document.getElementById("b-steps");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+const lerp = (a, b, t) => a + (b - a) * t;
+const ss = (t) => t * t * (3 - 2 * t);
+const C = { coral: "#ff5a36", coralD: "#c63d1f", mint: "#8ff0d6", wallA: "#ece6da", wallB: "#bdb5a6", slab: "#2a2a33", slabTop: "#34343e" };
+
+let W = 0, H = 0, DPR = 1, p = 0, shown = 0, view = { x: 0, y: 0, s: 1 }, visible = false, raf = 0;
+const P = (x, y, z) => [view.x + (x - y) * view.s * .866, view.y + (x + y) * view.s * .5 - z * view.s];
+function poly(pts, fill, stroke, a = 1, lw = 1.5) {
+  if (a <= 0) return;
+  g.globalAlpha = a; g.beginPath();
+  pts.forEach((q, i) => { const [sx, sy] = P(...q); i ? g.lineTo(sx, sy) : g.moveTo(sx, sy); });
+  g.closePath();
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); }
+  g.globalAlpha = 1;
+}
+function line(a, b, color, alpha, lw = 1) {
+  if (alpha <= 0) return;
+  g.globalAlpha = alpha; g.strokeStyle = color; g.lineWidth = lw; g.beginPath();
+  g.moveTo(...P(...a)); g.lineTo(...P(...b)); g.stroke(); g.globalAlpha = 1;
+}
+// visible faces of a box seen from +x +y: top, the +y side and the +x side
+function box(x0, y0, x1, y1, z0, z1, top, sideY, sideX, stroke, a = 1) {
+  poly([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], sideY, stroke, a);
+  poly([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], sideX, stroke, a);
+  poly([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], top, stroke, a);
+}
+function tree(x, y, h, t, col, colD) {
+  if (t <= 0) return;
+  const k = ss(t), [bx, by] = P(x, y, 0), [, ty] = P(x, y, h * k), r = h * .34 * k * view.s;
+  g.strokeStyle = "#5a4636"; g.lineWidth = Math.max(1.5, view.s * .08);
+  g.beginPath(); g.moveTo(bx, by); g.lineTo(bx, by - h * .35 * k * view.s); g.stroke();
+  const mid = by - h * .25 * k * view.s;
+  g.fillStyle = colD; g.beginPath(); g.moveTo(bx, ty); g.lineTo(bx - r, mid); g.lineTo(bx, mid + r * .3); g.fill();
+  g.fillStyle = col; g.beginPath(); g.moveTo(bx, ty); g.lineTo(bx + r, mid); g.lineTo(bx, mid + r * .3); g.fill();
+}
+const seg = (a, b) => ss(clamp((p - a) / (b - a), 0, 1));
+const TREES = [[8.7, 1.6, 2.6, .0, 1], [9.2, 4, 2, .06, 0], [1, 5.2, 2.2, .12, 0], [8.6, 8.8, 2.4, .1, 1], [3.4, 9.3, 1.8, .16, 0], [1.2, 8.6, 2.8, .04, 1], [5.4, 1.1, 1.6, .2, 0]];
+const FLIES = Array.from({ length: 34 }, () => [Math.random() * 10, Math.random() * 10, Math.random(), .4 + Math.random() * .8]);
+
+function resize() {
+  W = stage.clientWidth; H = stage.clientHeight; DPR = Math.min(devicePixelRatio || 1, 2);
+  cv.width = W * DPR; cv.height = H * DPR;
+}
+function draw(now) {
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const sr = stage.getBoundingClientRect(), rr = slot.getBoundingClientRect();
+  const m = seg(.8, .92);
+  // view: big in the stage, then fitted into the browser's picture slot
+  const S1 = Math.min(W * .045, H * .056), S2 = Math.min(rr.width / 14, rr.height / 11.5);
+  const c1x = W < 760 ? W * .5 : W * .62, c1y = W < 760 ? H * .56 : H * .54;
+  const c2x = rr.left - sr.left + rr.width / 2, c2y = rr.top - sr.top + rr.height * .54;
+  view.s = lerp(S1, S2, m);
+  view.x = lerp(c1x, c2x, m); view.y = lerp(c1y, c2y, m) - 3.2 * view.s;
+  // the frame closes in on the slot
+  const cl = { x: lerp(0, rr.left - sr.left, m), y: lerp(0, rr.top - sr.top, m), w: lerp(W, rr.width, m), h: lerp(H, rr.height, m), r: lerp(0, 20, m) };
+  g.save(); g.beginPath(); g.roundRect ? g.roundRect(cl.x, cl.y, cl.w, cl.h, [0, 0, cl.r, W < 1000 ? cl.r : 0]) : g.rect(cl.x, cl.y, cl.w, cl.h); g.clip();
+  if (m > 0) { const bg = g.createRadialGradient(c2x, c2y, 0, c2x, c2y, cl.w); bg.addColorStop(0, "#22202a"); bg.addColorStop(1, "#0e0e12"); g.globalAlpha = m; g.fillStyle = bg; g.fillRect(cl.x, cl.y, cl.w, cl.h); g.globalAlpha = 1; }
+
+  const t = now / 1000;
+  const grid = seg(0, .1), slab = seg(.1, .2), walls = seg(.2, .4), fill = seg(.34, .46), roof = seg(.46, .58), win = seg(.55, .62), env = seg(.6, .78);
+  const crane = seg(.08, .16) * (1 - seg(.56, .66));
+
+  // sun behind everything, once the garden comes
+  if (env > 0) { const [sx, sy] = P(1.5, 1.5, 8); const sg = g.createRadialGradient(sx, sy, 0, sx, sy, view.s * 6); sg.addColorStop(0, `rgba(255,90,54,${.45 * env})`); sg.addColorStop(1, "rgba(255,90,54,0)"); g.fillStyle = sg; g.fillRect(sx - view.s * 6, sy - view.s * 6, view.s * 12, view.s * 12); }
+
+  // plot: blueprint grid that turns into a lawn
+  poly([[0, 0, 0], [10, 0, 0], [10, 10, 0], [0, 10, 0]], env > 0 ? `rgba(20,52,44,${.35 + .65 * env})` : null, null, grid * .9 + .1 * env);
+  poly([[0, 0, 0], [10, 0, 0], [10, 10, 0], [0, 10, 0]], "rgba(143,240,214,.05)", "rgba(143,240,214,.35)", grid * (1 - env * .6));
+  for (let i = 1; i < 10; i++) {
+    const k = clamp(grid * 1.6 - i / 14, 0, 1);
+    line([i, 0, 0], [i, 10 * k, 0], C.mint, .16 * (1 - env * .5));
+    line([0, i, 0], [10 * k, i, 0], C.mint, .16 * (1 - env * .5));
+  }
+  // back trees
+  TREES.forEach(([x, y, h, d, c]) => { if (x + y < 11) tree(x, y, h, (env - d) / (1 - d), c ? "#ff8a6a" : "#58c7a8", c ? "#d9573a" : "#2f8f78"); });
+
+  // crane
+  if (crane > 0) {
+    const hx = lerp(2.5, 6.5, (Math.sin(t * .6) + 1) / 2);
+    line([.6, 1, 0], [.6, 1, 8.5], C.coral, crane, 2);
+    line([-.4, 1, 8.5], [8, 1, 8.5], C.coral, crane, 2);
+    line([.6, 1, 8.5], [.6, 1, 9.6], C.coral, crane, 1.5); line([.6, 1, 9.6], [8, 1, 8.5], C.coral, crane * .6, 1); line([.6, 1, 9.6], [-.4, 1, 8.5], C.coral, crane * .6, 1);
+    line([hx, 1, 8.5], [hx, 1, 8.5 - 2.2 - 2 * walls], "#cfcad6", crane, 1);
+    box(hx - .25, .75, hx + .25, 1.25, 6.1 - 2 * walls, 6.4 - 2 * walls, "#4a4a55", "#3a3a44", "#2f2f38", null, crane);
+  }
+
+  // foundation slab
+  if (slab > 0) box(1.6, 2.6, 7.4, 7.4, 0, .35 * slab, C.slabTop, C.slab, "#202028", "rgba(143,240,214,.4)", 1);
+
+  // walls rise as a blueprint, then turn solid
+  const hgt = 3 * walls, z0 = .35;
+  if (walls > 0) {
+    const wire = `rgba(255,90,54,${.9 - .6 * fill})`;
+    line([2, 3, z0], [2, 3, z0 + hgt], C.coral, (1 - fill) * .6); line([2, 3, z0 + hgt], [7, 3, z0 + hgt], C.coral, (1 - fill) * .6); line([2, 3, z0 + hgt], [2, 7, z0 + hgt], C.coral, (1 - fill) * .6);
+    poly([[2, 7, z0], [7, 7, z0], [7, 7, z0 + hgt], [2, 7, z0 + hgt]], `rgba(236,230,218,${fill})`, wire);
+    poly([[7, 3, z0], [7, 7, z0], [7, 7, z0 + hgt], [7, 3, z0 + hgt]], `rgba(189,181,166,${fill})`, wire);
+    if (roof < 1) poly([[2, 3, z0 + hgt], [7, 3, z0 + hgt], [7, 7, z0 + hgt], [2, 7, z0 + hgt]], `rgba(120,112,102,${fill * .5})`, wire);
+    // windows and door, cut once the walls are up
+    const cut = clamp(walls * 2 - 1, 0, 1), glow = win * (.85 + .15 * Math.sin(t * 3));
+    const wcol = win > 0 ? `rgba(143,240,214,${.25 + .75 * glow})` : "#24242c";
+    g.shadowColor = C.mint; g.shadowBlur = 18 * win;
+    [[2.5, 3.6], [4.1, 5.1]].forEach(([a, b]) => poly([[a, 7, 1.5], [b, 7, 1.5], [b, 7, 2.6], [a, 7, 2.6]], wcol, null, cut * fill));
+    poly([[7, 3.6, 1.5], [7, 5.4, 1.5], [7, 5.4, 2.6], [7, 3.6, 2.6]], wcol, null, cut * fill);
+    g.shadowBlur = 0;
+    poly([[5.7, 7, z0], [6.6, 7, z0], [6.6, 7, 2.3], [5.7, 7, 2.3]], C.coral, null, cut * fill);
+    poly([[7, 5.9, z0], [7, 6.6, z0], [7, 6.6, 2.6], [7, 5.9, 2.6]], "#2a2a33", null, cut * fill * .9);
+  }
+
+  // roof drops in from above
+  if (roof > 0) {
+    const dz = (1 - roof) * 5, e = 3.35 + dz, r = 5.35 + dz;
+    poly([[7, 3, e], [7, 7, e], [7, 5, r]], C.wallB, "rgba(0,0,0,.15)", roof);
+    poly([[1.7, 7.35, e - .15], [7.3, 7.35, e - .15], [7.3, 5, r], [1.7, 5, r]], C.coral, C.coralD, roof);
+    line([1.7, 5, r], [7.3, 5, r], "#ffb08f", roof, 2);
+    for (let i = 1; i < 6; i++) { const x = 1.7 + i * 5.6 / 6; line([x, 7.35, e - .15], [x, 5, r], C.coralD, roof * .5, 1); }
+    box(5.6, 4.4, 6.2, 5, r - 1, r + .7, "#3a3a44", "#2a2a33", "#22222a", null, roof);
+  }
+
+  // garden: path, lamps, front trees, fireflies
+  if (env > 0) {
+    for (let i = 0; i < 4; i++) { const y = 7.6 + i * .65; poly([[5.85, y, 0], [6.45, y, 0], [6.45, y + .4, 0], [5.85, y + .4, 0]], "#cfc6b6", null, clamp(env * 4 - i * .5, 0, 1)); }
+    [[5.2, 9.4], [7.2, 9.4]].forEach(([x, y]) => { const a = clamp(env * 2 - 1, 0, 1); line([x, y, 0], [x, y, 1.2], "#77737f", a, 2); g.shadowColor = C.mint; g.shadowBlur = 16; poly([[x - .12, y, 1.2], [x + .12, y, 1.2], [x + .12, y, 1.45], [x - .12, y, 1.45]], C.mint, null, a); g.shadowBlur = 0; });
+    TREES.forEach(([x, y, h, d, c]) => { if (x + y >= 11) tree(x, y, h, (env - d) / (1 - d), c ? "#ff8a6a" : "#58c7a8", c ? "#d9573a" : "#2f8f78"); });
+    g.fillStyle = C.mint;
+    FLIES.forEach(([x, y, o, sp]) => { const z = ((t * sp * .4 + o) % 1) * 6, [fx, fy] = P(x, y, z); g.globalAlpha = env * Math.sin(Math.PI * (z / 6)) * .9; g.beginPath(); g.arc(fx, fy, Math.max(1.2, view.s * .06), 0, 7); g.fill(); });
+    g.globalAlpha = 1;
+  }
+  g.restore();
+
+  // overlays
+  browser.style.opacity = seg(.78, .88).toFixed(3);
+  browser.classList.toggle("live", m > .95);
+  browser.querySelector(".btn").tabIndex = m > .95 ? 0 : -1;
+  head.style.opacity = stepList.style.opacity = (1 - seg(.76, .84)).toFixed(3);
+  prog.style.setProperty("--p", p.toFixed(4));
+  const n = p < .1 ? 0 : p < .2 ? 1 : p < .44 ? 2 : p < .58 ? 3 : p < .76 ? 4 : 5;
+  if (n !== shown || !steps[n].classList.contains("on")) { shown = n; steps.forEach((s, i) => s.classList.toggle("on", i === n)); }
+}
+const progress = () => { const r = sec.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight), 0, 1); };
+const loop = (now) => { raf = 0; p = progress(); draw(now); if (visible && !reduced) raf = requestAnimationFrame(loop); };
+const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+new IntersectionObserver((en) => { visible = en[0].isIntersecting; kick(); }).observe(sec);
+addEventListener("scroll", kick, { passive: true });
+addEventListener("resize", () => { resize(); kick(); });
+resize(); kick();
+}
