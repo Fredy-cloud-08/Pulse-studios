@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontakt · PULSE</title>
+<meta name="description" content="Projekt anfragen bei PULSE: Webdesign, Social Media oder beides.">
+<meta name="claude:search" content="Kontaktseite in Elfenbein und Gold: links E-Mail und Instagram in grosser Serifenschrift, rechts ein helles Formular mit Auswahl Webdesign, Social Media oder beides, Feldern für Name, Unternehmen und Nachricht, das eine vorbereitete E-Mail öffnet.">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="curtain" aria-hidden="true"><img src="img/logo.png" alt=""></div>
+
+<nav class="nav" aria-label="Hauptnavigation">
+  <a class="brand" href="index.html" aria-label="PULSE Startseite"><img src="img/logo.png" alt=""><span>PULSE</span></a>
+  <ul><li><a href="webdesign.html">Webdesign</a></li><li><a href="social-media.html">Social Media</a></li><li><a href="projekte.html">Projekte</a></li><li><a href="ueber-uns.html">Über uns</a></li><li><a href="kontakt.html" aria-current="page">Kontakt</a></li></ul>
+  <a class="btn" href="kontakt.html">Projekt anfragen</a>
+  <button class="menu" type="button" aria-label="Menü" aria-expanded="false"><i></i><i></i></button>
+</nav>
+
+<header class="ph"><div class="wrap">
+  <p class="label rv">Kontakt</p>
+  <h1 class="h1"><span class="mask"><span style="--d:0.00s">Was möchtest</span></span><span class="mask"><span style="--d:0.12s">du <em>zeigen?</em></span></span></h1>
+  <div class="ph-row rv" style="--d:.3s"><p class="lead">Erzähl uns, was dein Unternehmen ausmacht und wen du erreichen willst. Wir melden uns persönlich.</p></div>
+</div></header>
+
+<section class="band tight"><div class="wrap c-grid">
+  <div class="c-info">
+    <p class="rv"><span>E-Mail</span><a href="mailto:contact.pulse26@gmail.com">contact.pulse26@gmail.com</a></p>
+    <p class="rv"><span>Instagram</span><a href="https://www.instagram.com/pulse_movingbrands/" target="_blank" rel="noopener">@pulse_movingbrands</a></p>
+    <p class="rv"><span>Robin Bühler</span><a href="https://www.instagram.com/robinxbuehler/" target="_blank" rel="noopener">@robinxbuehler</a></p>
+    <p class="rv"><span>Frederik Lutz</span><a href="https://www.instagram.com/_.08_.fredy/" target="_blank" rel="noopener">@_.08_.fredy</a></p>
+  </div>
+  <form class="form rv" id="form" novalidate style="--d:.15s">
+    <fieldset class="pick"><legend>Was brauchst du?</legend>
+      <label><input type="radio" name="what" value="Webdesign" checked><span>Webdesign</span></label>
+      <label><input type="radio" name="what" value="Social Media"><span>Social Media</span></label>
+      <label><input type="radio" name="what" value="Beides"><span>Beides</span></label>
+    </fieldset>
+    <div class="two">
+      <div class="f"><input id="f-name" placeholder=" " autocomplete="name"><label for="f-name">Name *</label></div>
+      <div class="f"><input id="f-firm" placeholder=" " autocomplete="organization"><label for="f-firm">Unternehmen</label></div>
+    </div>
+    <div class="f"><textarea id="f-msg" placeholder=" " rows="4"></textarea><label for="f-msg">Worum geht es? *</label></div>
+    <div class="btns"><button class="btn fill" type="submit">Anfrage senden <i>→</i></button><p class="note" id="note" role="status"></p></div>
+  </form>
+</div></section>
+
+<footer class="foot"><div class="wrap">
+  <div class="foot-top">
+    <div><h2>Lass uns etwas<br><em>Bleibendes</em> bauen.</h2><div class="btns" style="margin-top:34px"><a class="btn light" href="kontakt.html">Projekt anfragen <i>→</i></a></div></div>
+    <div class="foot-col"><span>Seiten</span><a href="index.html">Start</a><a href="webdesign.html">Webdesign</a><a href="social-media.html">Social Media</a><a href="projekte.html">Projekte</a><a href="ueber-uns.html">Über uns</a></div>
+    <div class="foot-col"><span>Kontakt</span><a href="mailto:contact.pulse26@gmail.com">E-Mail schreiben</a><a href="https://www.instagram.com/pulse_movingbrands/" target="_blank" rel="noopener">Instagram</a><a href="kontakt.html">Anfrageformular</a></div>
+    <div class="foot-col"><span>Team</span><a href="https://www.instagram.com/robinxbuehler/" target="_blank" rel="noopener">Robin Bühler</a><a href="https://www.instagram.com/_.08_.fredy/" target="_blank" rel="noopener">Frederik Lutz</a></div>
+  </div>
+  <p class="foot-name" aria-hidden="true">PULSE</p>
+  <div class="foot-row"><span>© 2026 PULSE · Robin Bühler &amp; Frederik Lutz</span><span>Bildnachweis: Porträts und Logo von PULSE, Fotos und Bildschirmfotos aus unseren Kundenprojekten mit Freigabe der Kunden (photographes by KDL: Fotos von Kaspar), alle Grafiken selbst gestaltet. Keine fremden Stockbilder.</span></div>
+</div></footer>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -4,206 +4,92 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PULSE · We make brands move.</title>
-<meta name="claude:search" content="Dunkle Agentur-Website für Webdesign und Social-Media-Content in Koralle und Mint. Das Logo PULSE besteht aus Tausenden Lichtpunkten, die im Herzschlag pulsieren und der Maus ausweichen. Beim Scrollen entsteht ein Haus mit Garten, das sich am Ende in eine klickbare Website verwandelt. Dazu ein Kundenprojekt auf Laptop und Handy, Reels in Handyrahmen, Teamporträts und ein Anfrageformular.">
+<meta name="description" content="PULSE baut Websites und produziert Social-Media-Content für Unternehmen. Robin Bühler und Frederik Lutz.">
+<meta name="claude:search" content="Startseite einer hellen Agentur-Website im Stil einer Luxusmarke: Elfenbein, Espresso und Champagnergold, feine Serifenschrift. Ein grosser Titel, darunter ein kleines Fenster, das sich beim Scrollen zum Vollbild mit einem Kundenprojekt öffnet. Ein Satz, dessen Wörter beim Lesen aufleuchten, zwei Leistungskarten, ein Projekt und ein dunkler Aufruf zur Anfrage.">
 <link rel="icon" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-
-<div class="intro" aria-hidden="true"><img src="img/logo.png" alt=""><svg viewBox="0 0 200 40"><path d="M0 20h70l8-14 10 28 9-22 6 8h97"/></svg></div>
+<div class="curtain" aria-hidden="true"><img src="img/logo.png" alt=""></div>
 
 <nav class="nav" aria-label="Hauptnavigation">
-  <a class="brand" href="#top"><img src="img/logo.png" alt=""><b>PULSE</b></a>
-  <ul>
-    <li><a href="#angebot">Angebot</a></li>
-    <li><a href="#bau">So bauen wir</a></li>
-    <li><a href="#projekt">Projekt</a></li>
-    <li><a href="#reels">Reels</a></li>
-    <li><a href="#team">Über uns</a></li>
-  </ul>
-  <a class="btn hot sm" href="#kontakt">Projekt starten</a>
+  <a class="brand" href="index.html" aria-label="PULSE Startseite"><img src="img/logo.png" alt=""><span>PULSE</span></a>
+  <ul><li><a href="webdesign.html">Webdesign</a></li><li><a href="social-media.html">Social Media</a></li><li><a href="projekte.html">Projekte</a></li><li><a href="ueber-uns.html">Über uns</a></li><li><a href="kontakt.html">Kontakt</a></li></ul>
+  <a class="btn" href="kontakt.html">Projekt anfragen</a>
+  <button class="menu" type="button" aria-label="Menü" aria-expanded="false"><i></i><i></i></button>
 </nav>
 
-<!-- HERO: the logo is made of light; it beats like a heart and gives way to the pointer -->
-<header class="hero" id="top">
-  <canvas id="hero-c" aria-hidden="true"></canvas>
-  <div class="hero-txt">
-    <p class="tag"><span class="dot"></span>Webdesign &amp; Social Media Content</p>
-    <h1 class="split">We make brands <em>move.</em></h1>
-    <div class="hero-row">
-      <p class="lead">Wir bauen Websites, die Anfragen bringen, und drehen Content, der im Feed stehen bleibt. Für Unternehmen, die gesehen werden wollen.</p>
-      <div class="btns"><a class="btn hot" href="#kontakt">Projekt starten <i>→</i></a><a class="btn" href="#bau">Zuschauen, wie wir bauen</a></div>
+<header class="hero">
+  <div class="h-sticky">
+    <div class="h-type">
+      <p class="label rv">Webdesign &amp; Social Media Content</p>
+      <h1><span class="mask"><span style="--d:0.00s">We make</span></span><span class="mask"><span style="--d:0.12s">brands <em>move.</em></span></span></h1>
     </div>
+    <figure class="h-win">
+      <img src="img/work/kdl-hero.jpg" alt="Fallrückzieher auf dem Kunstrasen, Foto von Kaspar für photographes by KDL">
+      <figcaption><div><p class="label">Ausgewählte Arbeit</p><h2>photographes by KDL</h2></div><a class="btn light" href="projekte.html">Projekt ansehen <i>→</i></a></figcaption>
+    </figure>
+    <p class="h-cue" aria-hidden="true">Scrollen<i></i></p>
   </div>
-  <p class="hint" aria-hidden="true">Maus bewegen</p>
 </header>
 
-<div class="marquee" aria-hidden="true"><div class="mq">
-  <span>Webdesign</span><span>Reels</span><span>Relaunch</span><span>Fotos</span><span>Landingpages</span><span>Kurzvideos</span><span>Karussells</span><span>Content-Planung</span>
-</div></div>
+<section class="band"><div class="wrap stmt">
+  <p class="label">Das Studio</p>
+  <p class="serif lit">Wir sind PULSE, Robin Bühler und Frederik Lutz. Wir bauen Websites, die Anfragen bringen, und drehen Content, der im Feed stehen bleibt. Zwei Disziplinen, eine Handschrift, für Unternehmen, die gesehen werden wollen.</p>
+</div></section>
 
-<!-- ANGEBOT: two disciplines, one panel each; hovering one gives it the room -->
-<section class="band" id="angebot"><div class="wrap">
-  <p class="tag rv">Was wir machen</p>
-  <h2 class="h2 rv">Zwei Disziplinen.<br>Eine <em>Handschrift.</em></h2>
-  <div class="duo">
-    <article class="panel web rv">
-      <span class="pnum">01</span>
-      <h3>Webdesign</h3>
-      <p>Neue Websites und Relaunches, die eure Marke zeigen, Fragen beantworten und aus Besuchern Kunden machen.</p>
-      <ul><li>Konzept &amp; Struktur</li><li>Design mit Animationen</li><li>Entwicklung, mobil &amp; schnell</li><li>Domain &amp; Google</li></ul>
-      <a class="more" href="#projekt">Projekt ansehen →</a>
-      <div class="pvis" aria-hidden="true"><i></i><i></i><i></i></div>
-    </article>
-    <article class="panel soc rv" style="--d:.1s">
-      <span class="pnum">02</span>
-      <h3>Social Media</h3>
-      <p>Wir kommen vorbei, filmen und fotografieren, was bei euch passiert, und machen daraus Content, der auffällt.</p>
-      <ul><li>Reels &amp; Kurzvideos</li><li>Fotos &amp; Visuals</li><li>Posts &amp; Karussells</li><li>Content-Planung</li></ul>
-      <a class="more" href="#reels">Reels ansehen →</a>
-      <div class="pvis" aria-hidden="true"><i></i><i></i><i></i></div>
-    </article>
+<div class="marquee" aria-hidden="true"><div class="mq"><span>Webdesign</span><span>Reels</span><span>Relaunch</span><span>Fotografie</span><span>Landingpages</span><span>Kurzvideos</span><span>Content-Planung</span></div></div>
+
+<section class="band"><div class="wrap">
+  <div class="row"><div><p class="label rv">Leistungen</p><h2 class="h2"><span class="mask"><span style="--d:0.00s">Was wir</span></span><span class="mask"><span style="--d:0.12s"><em>machen.</em></span></span></h2></div><p class="lead rv">Eine Website, die euch erklärt, und Content, der Menschen zu ihr bringt. Ihr könnt beides einzeln buchen oder zusammen.</p></div>
+  <div class="svc">
+    <a class="card rv" href="webdesign.html">
+      <div class="art"><div class="art-web"><div class="sheet s1"><img src="img/work/kdl-4.jpg" alt=""></div><div class="sheet s2"><img src="img/work/kdl-1.jpg" alt=""></div></div></div>
+      <div class="card-row"><h3>Webdesign</h3><span>01</span></div>
+      <p>Neue Websites und Relaunches: Konzept, Design mit Animationen, Entwicklung, Domain und Google. Fertig zum Klicken.</p>
+      <span class="link">Mehr erfahren</span>
+    </a>
+    <a class="card rv" href="social-media.html" style="--d:.12s">
+      <div class="art"><div class="art-soc"><div class="mini"><div><span class="bars"><i></i><i></i><i></i></span><b>Behind<br>the brand</b><small>Reel · 0:24</small></div></div><div class="mini"><div><span class="bars"><i></i><i></i></span><b>Der Drehtag</b><small>Reel · 0:18</small></div></div></div></div>
+      <div class="card-row"><h3>Social Media</h3><span>02</span></div>
+      <p>Wir kommen vorbei, filmen und fotografieren und machen daraus Reels, Fotos und Posts, die zu eurer Marke passen.</p>
+      <span class="link">Mehr erfahren</span>
+    </a>
   </div>
 </div></section>
 
-<!-- BAU: scrolling builds a house, its garden grows, then it turns into a website you can click -->
-<section class="build" id="bau">
-  <div class="b-sticky" id="b-stage">
-    <canvas id="build-c" aria-hidden="true"></canvas>
-    <div class="b-head"><p class="tag">So bauen wir</p><h2 class="h2">Vom leeren Grundstück<br>zur <em>fertigen Website.</em></h2></div>
-    <ol class="b-steps" id="b-steps">
-      <li><b>01 Grundstück</b><span>Briefing: Wir hören zu. Ziele, Zielgruppe, was euch ausmacht.</span></li>
-      <li><b>02 Fundament</b><span>Strategie und Konzept: Struktur, Inhalte, Weg zur Anfrage.</span></li>
-      <li><b>03 Wände</b><span>Design: Farben, Schrift, Bilder. Euer Auftritt bekommt Form.</span></li>
-      <li><b>04 Dach</b><span>Entwicklung: sauber gebaut, schnell und auf jedem Handy.</span></li>
-      <li><b>05 Umgebung</b><span>Social Media: Reels, Fotos und Posts bringen Leben rundherum.</span></li>
-      <li><b>06 Schlüssel</b><span>Launch: Eure Website ist live. Klickt rein.</span></li>
-    </ol>
-    <div class="browser" id="browser">
-      <div class="bw-bar"><i></i><i></i><i></i><span>deine-marke.ch</span></div>
-      <div class="bw-body">
-        <div class="bw-txt">
-          <p class="bw-nav"><b>Deine Marke</b><span>Angebot</span><span>Über uns</span><span>Kontakt</span></p>
-          <h3>Willkommen<br>zuhause.</h3>
-          <p>Gebaut aus Strategie, Design und Code. Umgeben von Content, der Menschen anzieht.</p>
-          <a class="btn hot" href="#kontakt" tabindex="-1">Diese Website will ich <i>→</i></a>
-        </div>
-        <div class="bw-slot" id="slot"></div>
-      </div>
-    </div>
-    <div class="b-bar"><i id="b-prog"></i></div>
-  </div>
-</section>
-
-<!-- PROJEKT -->
-<section class="band" id="projekt"><div class="wrap">
-  <p class="tag rv">Projekt</p>
-  <h2 class="h2 rv">Echte Arbeit.<br><em>Live im Netz.</em></h2>
-  <article class="case">
-    <div class="case-dev rv" aria-label="Bildschirmfotos der Website photographes by KDL">
-      <div class="laptop">
-        <div class="lt-screen"><div class="slides" id="slides">
-          <img src="img/work/kdl-1.jpg" alt="Startseite: Kamerasucher mit Autofokus" class="on">
-          <img src="img/work/kdl-2.jpg" alt="Scroll-Geschichte: Ein Spieltag in der Halle" loading="lazy">
-          <img src="img/work/kdl-3.jpg" alt="3D-Karussell mit Highlights" loading="lazy">
-          <img src="img/work/kdl-4.jpg" alt="Bento-Galerie mit Filter" loading="lazy">
-          <img src="img/work/kdl-5.jpg" alt="Seite Über mich" loading="lazy">
-        </div></div>
-        <div class="lt-base"></div>
-      </div>
-      <div class="case-phone"><div><img src="img/work/kdl-m.jpg" alt="Die Website auf dem Handy" loading="lazy"></div></div>
-    </div>
-    <div class="tabs" id="tabs" role="group" aria-label="Bildschirm wählen">
-      <button type="button" class="on">Startseite</button><button type="button">Spieltag</button><button type="button">Highlights</button><button type="button">Galerie</button><button type="button">Über mich</button>
-    </div>
-    <div class="case-txt">
-      <div class="rv">
-        <h3>photographes by KDL</h3>
-        <p>Portfolio für Kaspar, Sportfotograf aus der Region Willisau. Die Seite fühlt sich an wie eine Kamera: Der Autofokus sucht den Spieler, der Verschluss löst aus, und beim Scrollen läuft man durch einen ganzen Spieltag.</p>
-        <a class="btn hot" href="https://www.kdl-photographes.ch" target="_blank" rel="noopener">Website ansehen <i>↗</i></a>
-      </div>
-      <dl class="facts rv" style="--d:.1s">
-        <div><dt>Kunde</dt><dd>Kaspar, Sportfotografie</dd></div>
-        <div><dt>Leistung</dt><dd>Konzept, Design und Entwicklung, mobil optimiert, eigene Domain, bei Google auffindbar</dd></div>
-        <div><dt>Highlights</dt><dd>Kamerasucher-Startbild, Scroll-Spieltag, 3D-Halle, Galerie</dd></div>
-        <div><dt>Online</dt><dd><a href="https://www.kdl-photographes.ch" target="_blank" rel="noopener">kdl-photographes.ch</a></dd></div>
-      </dl>
-    </div>
-  </article>
-</div></section>
-
-<!-- REELS: two phones turn toward you as you scroll -->
-<section class="band reels" id="reels" data-scroll><div class="wrap">
-  <div class="r-grid">
-    <div>
-      <p class="tag rv">Social Media</p>
-      <h2 class="h2 rv">Content, der<br><em>stehen bleibt.</em></h2>
-      <p class="lead rv">Zwei unserer aktuellen Reels. Mehr gibt es auf unserem Instagram-Account.</p>
-      <a class="btn hot rv" href="https://www.instagram.com/pulse_movingbrands/" target="_blank" rel="noopener">@pulse_movingbrands <i>↗</i></a>
-    </div>
-    <div class="phones">
-      <div class="phone p1"><button class="poster" type="button" data-reel="DgqoWnIxi6t" data-title="Reel von PULSE auf Instagram"><span class="play" aria-hidden="true"></span><b>Reel 01</b><small>@pulse_movingbrands</small><span class="sr">Reel abspielen</span></button><a class="p-out" href="https://www.instagram.com/reel/DgqoWnIxi6t/" target="_blank" rel="noopener">Auf Instagram öffnen ↗</a></div>
-      <div class="phone p2"><button class="poster" type="button" data-reel="DgjBLMwq-3v" data-title="Zweites Reel von PULSE auf Instagram"><span class="play" aria-hidden="true"></span><b>Reel 02</b><small>@pulse_movingbrands</small><span class="sr">Reel abspielen</span></button><a class="p-out" href="https://www.instagram.com/reel/DgjBLMwq-3v/" target="_blank" rel="noopener">Auf Instagram öffnen ↗</a></div>
-    </div>
-  </div>
-</div></section>
-
-<!-- TEAM -->
-<section class="band" id="team"><div class="wrap">
-  <div class="t-head">
-    <div><p class="tag rv">Über uns</p><h2 class="h2 rv">Die Menschen<br>hinter <em>PULSE.</em></h2></div>
-    <p class="lead rv">Wir sind jung, sportlich und wissensgierig. Aus dem Sport bringen wir Teamgeist, Disziplin und die Bereitschaft mit, aus Feedback zu lernen. Uns interessiert, was Menschen an ihrer Arbeit begeistert.</p>
-  </div>
-  <div class="people">
-    <article class="person rv">
-      <div class="p-pic"><img src="img/robin.jpg" alt="Porträt von Robin Bühler" loading="lazy"></div>
-      <div class="p-txt"><h3>Robin Bühler</h3><a href="https://www.instagram.com/robinxbuehler/">@robinxbuehler</a>
-      <blockquote>«Ich möchte, dass man beim Anschauen sofort spürt, wer hinter einem Unternehmen steht und was diese Menschen antreibt.»</blockquote></div>
-    </article>
-    <article class="person rv" style="--d:.1s">
-      <div class="p-pic"><img src="img/frederik.jpg" alt="Porträt von Frederik Lutz" loading="lazy"></div>
-      <div class="p-txt"><h3>Frederik Lutz</h3><a href="https://www.instagram.com/_.08_.fredy/">@_.08_.fredy</a>
-      <blockquote>«Mein Ziel ist ein Auftritt, den man sich merkt. Vom ersten Reel bis zur Website soll man dieselbe Handschrift erkennen.»</blockquote></div>
-    </article>
-  </div>
-</div></section>
-
-<!-- KONTAKT -->
-<section class="band contact" id="kontakt"><div class="wrap c-grid">
+<section class="band tight"><div class="wrap work">
+  <div class="frame reveal"><img src="img/work/kdl-3.jpg" alt="3D-Karussell der Website photographes by KDL" loading="lazy"></div>
   <div>
-    <p class="tag rv">Dein Projekt</p>
-    <h2 class="h2 rv">Was möchtest<br>du <em>zeigen?</em></h2>
-    <p class="lead rv">Erzähl uns, was dein Unternehmen ausmacht und wen du erreichen willst.</p>
-    <ul class="c-links rv">
-      <li><a href="mailto:contact.pulse26@gmail.com">contact.pulse26@gmail.com</a></li>
-      <li><a href="https://www.instagram.com/pulse_movingbrands/" target="_blank" rel="noopener">@pulse_movingbrands</a></li>
-    </ul>
+    <p class="label rv">Projekt</p>
+    <h3 class="rv">photographes by KDL</h3>
+    <p class="rv">Portfolio für einen Sportfotografen. Die Seite fühlt sich an wie eine Kamera: Autofokus, Verschluss, und beim Scrollen ein ganzer Spieltag.</p>
+    <ul class="meta rv"><li><span>Leistung</span><b>Konzept, Design, Entwicklung</b></li><li><span>Online</span><b>kdl-photographes.ch</b></li></ul>
+    <a class="link rv" href="projekte.html">Ganzes Projekt ansehen</a>
   </div>
-  <form class="form rv" id="form" novalidate>
-    <fieldset class="pick"><legend>Was brauchst du?</legend>
-      <label><input type="radio" name="what" value="Webdesign" checked><span>Webdesign</span></label>
-      <label><input type="radio" name="what" value="Social Media"><span>Social Media</span></label>
-      <label><input type="radio" name="what" value="Beides"><span>Beides</span></label>
-    </fieldset>
-    <div class="two">
-      <div class="f"><input id="f-name" placeholder=" " autocomplete="name"><label for="f-name">Name *</label></div>
-      <div class="f"><input id="f-firm" placeholder=" " autocomplete="organization"><label for="f-firm">Unternehmen</label></div>
-    </div>
-    <div class="f"><textarea id="f-msg" placeholder=" " rows="4"></textarea><label for="f-msg">Worum geht es? *</label></div>
-    <div class="btns"><button class="btn hot" type="submit">Anfrage senden <i>→</i></button><p class="note" id="note" role="status"></p></div>
-  </form>
+</div></section>
+
+<section class="band dark cta"><div class="wrap">
+  <p class="label rv">Dein Projekt</p>
+  <h2 class="h1"><span class="mask"><span style="--d:0.00s">Bereit, <em>gesehen</em></span></span><span class="mask"><span style="--d:0.12s">zu werden?</span></span></h2>
+  <div class="btns rv"><a class="btn light" href="kontakt.html">Projekt anfragen <i>→</i></a><a class="link" href="ueber-uns.html" style="color:var(--paper)">Wer wir sind</a></div>
 </div></section>
 
 <footer class="foot"><div class="wrap">
-  <p class="foot-big" aria-hidden="true">PULSE</p>
-  <div class="foot-row"><span>© 2026 PULSE · Robin Bühler &amp; Frederik Lutz</span><a href="#top">Nach oben ↑</a></div>
+  <div class="foot-top">
+    <div><h2>Lass uns etwas<br><em>Bleibendes</em> bauen.</h2><div class="btns" style="margin-top:34px"><a class="btn light" href="kontakt.html">Projekt anfragen <i>→</i></a></div></div>
+    <div class="foot-col"><span>Seiten</span><a href="index.html">Start</a><a href="webdesign.html">Webdesign</a><a href="social-media.html">Social Media</a><a href="projekte.html">Projekte</a><a href="ueber-uns.html">Über uns</a></div>
+    <div class="foot-col"><span>Kontakt</span><a href="mailto:contact.pulse26@gmail.com">E-Mail schreiben</a><a href="https://www.instagram.com/pulse_movingbrands/" target="_blank" rel="noopener">Instagram</a><a href="kontakt.html">Anfrageformular</a></div>
+    <div class="foot-col"><span>Team</span><a href="https://www.instagram.com/robinxbuehler/" target="_blank" rel="noopener">Robin Bühler</a><a href="https://www.instagram.com/_.08_.fredy/" target="_blank" rel="noopener">Frederik Lutz</a></div>
+  </div>
+  <p class="foot-name" aria-hidden="true">PULSE</p>
+  <div class="foot-row"><span>© 2026 PULSE · Robin Bühler &amp; Frederik Lutz</span><span>Bildnachweis: Porträts und Logo von PULSE, Fotos und Bildschirmfotos aus unseren Kundenprojekten mit Freigabe der Kunden (photographes by KDL: Fotos von Kaspar), alle Grafiken selbst gestaltet. Keine fremden Stockbilder.</span></div>
 </div></footer>
 
 <script src="app.js"></script>
-<script src="build.js"></script>
 </body>
 </html>
