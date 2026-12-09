@@ -567,29 +567,19 @@ body{color:var(--fg)}
 @media(max-width:700px){.float-cta{left:16px;right:16px;bottom:14px;justify-content:space-between;font-size:12px}}
 @media(max-width:700px){.foot-top{grid-template-columns:1fr 1fr;gap:34px 20px}.foot-top>div:first-child,.foot-top>.foot-col:last-child{grid-column:1/-1}}
 .stmt p.label{font-size:12px;font-weight:600;font-stretch:100%;letter-spacing:.2em;line-height:1.7;margin-bottom:26px}
-
-/* ---------- footer in the style of the old PULSE site: blue, airy, a P drawn from sound lines ---------- */
-.foot{background:linear-gradient(180deg,#56789f,#3c5986);color:#fff;padding:0 0 30px;border-top:1px solid rgb(255 255 255/.25)}
-.foot .wrap{padding-top:clamp(70px,8vw,110px)}
-.foot-top{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:40px}
-.foot-brand{max-width:none;gap:26px}
-.foot-logo{display:flex;align-items:center;gap:16px;text-decoration:none;color:#fff}
-.foot-logo img{width:68px;height:68px;border-radius:50%;box-shadow:0 10px 30px rgb(0 0 0/.2)}
-.foot-logo b{display:block;font-size:30px;font-weight:700;font-stretch:110%;letter-spacing:.06em;line-height:1}
-.foot-logo small{display:block;margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
-.foot-p{width:150px;margin-left:34px;overflow:visible}
-.foot-p .fill{fill:rgb(255 255 255/.1)}
-.foot-p line{stroke:#fff;stroke-width:1.4}
-.foot-p .in line{stroke-opacity:.6}
-.foot-p .out line{stroke-opacity:.35}
-.foot-col span{color:#fff;font-size:13px;font-weight:700;letter-spacing:.2em;margin-bottom:22px}
-.foot-col a{color:#fff;font-size:17px;margin-bottom:16px;opacity:.92;transition:opacity .3s,transform .4s var(--ease)}
-.foot-col a:hover{color:#fff;opacity:1;transform:translateX(4px)}
 .foot-col .ig{display:flex;align-items:center;gap:10px}
-.foot-col .ig svg{width:22px;height:22px;flex:none;fill:none;stroke:#fff;stroke-width:1.8}.foot-col .ig .dot{fill:#fff;stroke:none}
-.foot-name{display:none}
-.foot-row{margin-top:clamp(40px,5vw,70px);border-top-color:rgb(255 255 255/.22);color:rgb(255 255 255/.75)}
-.foot-legal a{color:#fff;opacity:.85}
-.foot-legal a:hover{color:#fff;opacity:1}
-@media(max-width:1000px){.foot-top{grid-template-columns:repeat(3,minmax(0,1fr))}.foot-top>.foot-brand{grid-column:1/-1;flex-direction:row}}
-@media(max-width:700px){.foot-top{grid-template-columns:1fr 1fr}.foot-top>.foot-col:last-child{grid-column:1/-1}.foot-p{width:110px;margin-left:24px}.foot-col a{font-size:16px}}
+.foot-col .ig svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}.foot-col .ig .dot{fill:currentColor;stroke:none}
+/* the showcase: two layers of the wave so the colours flow into each other, a soft glow following them */
+.sh-wave .w1{fill:url(#wv)}
+.sh-wave .w2{fill:#c9a6c9;opacity:.55;transform:translateX(calc(var(--w,0)*-60px))}
+.sh-wave{filter:drop-shadow(0 0 60px rgb(245 182 158/.45))}
+.sh-glow{position:absolute;width:60vw;height:60vw;left:calc(70vw - var(--w,0)*90vw);top:10%;border-radius:50%;background:radial-gradient(circle,rgb(201 166 201/.35),transparent 65%);filter:blur(30px);pointer-events:none}
+#show-c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.show{height:640vh}
+.sh-wave .w2{opacity:.3}
+.sh-end{display:flex;justify-content:center;gap:14px;width:auto;bottom:5vh}
+.sh-end a{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 20px;border-radius:99px;background:#14151b;color:#fff}
+.sh-end b{font-size:15px;color:#fff}
+.sh-end span{padding:6px 12px;background:var(--peach);color:#14151b;font-size:12px}
+.sh-end a:hover span{background:#fff}
+@media(max-width:760px){.sh-end{flex-direction:column;align-items:stretch;left:16px;right:16px;translate:none}.sh-end a{justify-content:space-between}}
