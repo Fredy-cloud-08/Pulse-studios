@@ -155,9 +155,12 @@ if (form) {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const v = (id) => document.getElementById(id).value.trim();
-    if (!v("f-name") || !v("f-msg")) { note.className = "note err"; note.textContent = "Bitte Name und Nachricht ausfüllen."; return; }
+    const miss = ["f-name", "f-msg"].filter((id) => !v(id));
+    form.querySelectorAll(".f").forEach((f) => f.classList.toggle("bad", miss.includes(f.firstElementChild.id)));
+    if (miss.length) { note.className = "note err"; note.textContent = "Bitte Name und Nachricht ausfüllen."; document.getElementById(miss[0]).focus(); return; }
     const what = form.querySelector("input[name=what]:checked").value;
-    const subject = "Projektanfrage: " + what, body = `Name: ${v("f-name")}\nUnternehmen: ${v("f-firm") || "-"}\nInteresse: ${what}\n\n${v("f-msg")}`;
+    const when = form.querySelector("input[name=when]:checked")?.value || "-";
+    const subject = "Projektanfrage: " + what, body = `Name: ${v("f-name")}\nUnternehmen: ${v("f-firm") || "-"}\nKontakt: ${v("f-mail") || "-"}\nInteresse: ${what}\nStart: ${when}\n\n${v("f-msg")}`;
     // mailto does not open everywhere (embedded previews, no mail app): offer Gmail and copying as well
     const q = (s) => encodeURIComponent(s);
     $("#mo-mail").href = `mailto:${MAIL}?subject=${q(subject)}&body=${q(body)}`;
