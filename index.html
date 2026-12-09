@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PULSE · We make brands move.</title>
 <meta name="description" content="PULSE baut Websites und produziert Social-Media-Content für Unternehmen. Robin Bühler und Frederik Lutz.">
-<meta name="claude:search" content="Startseite einer dunklen, filmischen Agentur-Website in Nachtblau mit Hellblau und Pfirsich. Links die Schlagzeile Websites und Reels, die eure Marke bewegen, mit Herzschlag-Linie; rechts eine echte Kunden-Website im Browser, ein Instagram-Feed und ein Handy, auf dem ein Reel läuft. Danach Leistungen mit laufenden Reels, Projekte, Robin und Frederik, drei Schritte und ein Aufruf zum kostenlosen Erstgespräch.">
+<meta name="claude:search" content="Startseite einer dunklen, filmischen Agentur-Website in Nachtblau mit Hellblau und Pfirsich. Links die Schlagzeile Websites und Reels, die eure Marke bewegen, mit Herzschlag-Linie; rechts eine echte Kunden-Website im Browser, ein Instagram-Feed und ein Handy, auf dem ein Reel läuft. Danach ein Handy, das sich beim Scrollen dreht: erst mit einer Website, dann mit einem Reel auf dem Bildschirm, während eine Welle die Farbe wechselt und Infokarten hereingleiten; am Ende stehen zwei Handys nebeneinander. Dann Projekte, Robin und Frederik, drei Schritte und ein Aufruf zum kostenlosen Erstgespräch.">
 <link rel="icon" href="img/logo.png">
 <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
@@ -45,21 +45,32 @@
   <p class="lit">Eine Website, die euch erklärt. Content, der Menschen zu ihr bringt. Alles aus einer Hand, von zwei Leuten, die es selbst machen.</p>
 </div></section>
 
-<section class="band tight"><div class="wrap">
-  <div class="row"><div><p class="label rv">Leistungen</p><h2 class="h2"><span class="mask"><span style="--d:0.00s">Was wir</span></span><span class="mask"><span style="--d:0.12s"><em>machen.</em></span></span></h2></div><p class="lead rv">Einzeln oder zusammen. Ihr bekommt einen festen Ansprechpartner und ein klares Angebot.</p></div>
-  <div class="svc">
-    <a class="card rv" href="webdesign.html">
-      <div class="art"><div class="art-web"><div class="sheet s1"><img src="img/work/kdl-4.jpg" alt=""></div><div class="sheet s2"><img src="img/work/kdl-1.jpg" alt=""></div></div></div>
-      <div class="card-row"><h3>Webdesign</h3><span class="arrow" aria-hidden="true">→</span></div>
-      <ul class="ticks"><li>Neue Website oder Relaunch</li><li>Design mit Animationen, perfekt auf dem Handy</li><li>Texte, Domain und bei Google auffindbar</li></ul>
-    </a>
-    <a class="card rv" href="social-media.html" style="--d:.12s">
-      <div class="art"><div class="art-soc"><div class="mini"><video data-auto muted loop playsinline preload="none" poster="img/reels/reel-1.webp" src="img/reels/reel-1.mp4" aria-hidden="true"></video></div><div class="mini"><video data-auto muted loop playsinline preload="none" poster="img/reels/reel-2.webp" src="img/reels/reel-2.mp4" aria-hidden="true"></video></div></div></div>
-      <div class="card-row"><h3>Social Media</h3><span class="arrow" aria-hidden="true">→</span></div>
-      <ul class="ticks"><li>Reels und Kurzvideos</li><li>Fotos für Feed, Website und Werbung</li><li>Drehtag bei euch vor Ort</li></ul>
-    </a>
+<section class="show" id="show" aria-label="Was wir machen">
+  <div class="sh-sticky">
+    <svg class="sh-wave" viewBox="0 0 3000 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M1320 0C1020 240 1480 700 1180 1000H3000V0Z"/></svg>
+    <p class="sh-word" aria-hidden="true"><span>Webdesign</span><span>Social Media</span></p>
+    <canvas id="phone-c" aria-hidden="true"></canvas>
+    <p class="sh-head label">Was wir machen</p>
+    <div class="sh-card sh-a">
+      <p class="sh-k">Leistung 01 · Webdesign</p>
+      <h3>Klar. Schnell. Unvergesslich.</h3>
+      <p>Eine Website, die euch erklärt und Besucher zu Anfragen macht. Konzept, Design mit Animationen, Entwicklung und Google, alles aus einer Hand.</p>
+      <div class="btns"><a class="btn fill" href="webdesign.html">Mehr zu Webdesign <i>→</i></a><a class="link" href="projekt.html?id=kdl">Projekt KDL ansehen</a></div>
+    </div>
+    <div class="sh-card sh-b">
+      <p class="sh-k">Leistung 02 · Social Media</p>
+      <h3>Laut. Echt. Daumen-Stopper.</h3>
+      <p>Wir kommen zu euch, filmen und fotografieren und schneiden Reels, bei denen man nicht weiterwischt. Vom einzelnen Reel bis zum Content für den ganzen Monat.</p>
+      <div class="btns"><a class="btn fill" href="social-media.html">Mehr zu Social Media <i>→</i></a><a class="link" href="projekt.html?id=pulse-reels">Unsere Reels ansehen</a></div>
+    </div>
+    <div class="sh-end">
+      <a href="webdesign.html"><b>Webdesign</b><span>Websites, die Anfragen bringen →</span></a>
+      <a href="social-media.html"><b>Social Media</b><span>Reels, die stehen bleiben →</span></a>
+    </div>
+    <p class="sh-hint" aria-hidden="true">Scrollen · das Handy dreht sich</p>
   </div>
-</div></section>
+  <noscript><p class="wrap">Webdesign: Websites, die Anfragen bringen. Social Media: Reels, die stehen bleiben.</p></noscript>
+</section>
 
 <section class="band tint-lav"><div class="wrap">
   <div class="row"><div><p class="label rv">Projekte</p><h2 class="h2"><span class="mask"><span style="--d:0.00s">Ausgewählte</span></span><span class="mask"><span style="--d:0.12s"><em>Arbeiten.</em></span></span></h2></div><a class="btn rv" href="projekte.html">Alle Projekte <i>→</i></a></div>
@@ -93,16 +104,25 @@
 
 <footer class="foot"><div class="wrap">
   <div class="foot-top">
-    <div><h2>Lass uns etwas<br><em>Bleibendes</em> bauen.</h2><div class="btns" style="margin-top:34px"><a class="btn light" href="kontakt.html">Projekt anfragen <i>→</i></a></div></div>
-    <div class="foot-col"><span>Seiten</span><a href="index.html">Start</a><a href="webdesign.html">Webdesign</a><a href="social-media.html">Social Media</a><a href="projekte.html">Projekte</a><a href="ueber-uns.html">Über uns</a></div>
-    <div class="foot-col"><span>Kontakt</span><a href="mailto:contact.pulse26@gmail.com">E-Mail schreiben</a><a href="https://www.instagram.com/pulse_movingbrands/" target="_blank" rel="noopener">Instagram</a><a href="kontakt.html">Anfrageformular</a></div>
-    <div class="foot-col"><span>Team</span><a href="https://www.instagram.com/robinxbuehler/" target="_blank" rel="noopener">Robin Bühler</a><a href="https://www.instagram.com/_.08_.fredy/" target="_blank" rel="noopener">Frederik Lutz</a></div>
+    <div class="foot-brand">
+      <a class="brand" href="index.html" aria-label="PULSE Startseite"><img src="img/logo.png" alt=""><span>PULSE</span></a>
+      <p>We make brands move. Websites und Social-Media-Content von Robin Bühler und Frederik Lutz.</p>
+      <a class="btn light" href="kontakt.html">Kostenloses Erstgespräch <i>→</i></a>
+    </div>
+    <nav class="foot-col" aria-label="Leistungen"><span>Leistungen</span><a href="webdesign.html">Webdesign</a><a href="social-media.html">Social Media</a><a href="projekte.html">Projekte</a></nav>
+    <nav class="foot-col" aria-label="Studio"><span>Studio</span><a href="ueber-uns.html">Über uns</a><a href="https://www.instagram.com/robinxbuehler/" target="_blank" rel="noopener">Robin Bühler ↗</a><a href="https://www.instagram.com/_.08_.fredy/" target="_blank" rel="noopener">Frederik Lutz ↗</a></nav>
+    <div class="foot-col"><span>Kontakt</span><a href="mailto:contact.pulse26@gmail.com">contact.pulse26@gmail.com</a><a href="https://www.instagram.com/pulse_movingbrands/" target="_blank" rel="noopener">@pulse_movingbrands ↗</a><a href="kontakt.html">Anfrageformular</a></div>
   </div>
   <p class="foot-name" aria-hidden="true">PULSE</p>
-  <div class="foot-row"><span>© 2026 PULSE · Robin Bühler &amp; Frederik Lutz</span><span>Bildnachweis: Porträts und Logo von PULSE. Bildschirmfotos aus unseren Kundenprojekten mit Freigabe der Kunden. Alle Grafiken, Illustrationen und die 3D-Villa selbst gestaltet. Keine fremden Stockbilder.</span></div>
+  <div class="foot-row">
+    <span>© 2026 PULSE · Robin Bühler &amp; Frederik Lutz</span>
+    <nav class="foot-legal" aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="impressum.html#bilder">Bildnachweis</a><a href="#">Nach oben ↑</a></nav>
+  </div>
 </div></footer>
+<a class="float-cta" href="kontakt.html">Kostenloses Erstgespräch <i>→</i></a>
 
 <script src="projects.js"></script>
 <script src="app.js"></script>
+<script type="module" src="phone.js"></script>
 </body>
 </html>

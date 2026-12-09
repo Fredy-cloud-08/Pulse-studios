@@ -37,6 +37,16 @@ const nav = $(".nav"), menu = $(".menu");
 let lastY = scrollY;
 const navState = () => { const y = scrollY; nav.classList.toggle("solid", y > 40); nav.classList.toggle("hide", y > 300 && y > lastY && !nav.classList.contains("open")); lastY = y; };
 addEventListener("scroll", navState, { passive: true }); navState();
+
+// floating "Erstgespräch" button: after the first screen, but not over the footer or the phone scene
+const fcta = $(".float-cta");
+if (fcta) {
+  const hideIn = $$(".foot,.show"), seen = new Set();
+  const io2 = new IntersectionObserver((en) => { en.forEach((e) => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); fstate(); }, { threshold: .02 });
+  const fstate = () => fcta.classList.toggle("on", scrollY > innerHeight * .8 && !seen.size);
+  hideIn.forEach((el) => io2.observe(el));
+  addEventListener("scroll", fstate, { passive: true });
+}
 menu.addEventListener("click", () => { const o = nav.classList.toggle("open"); menu.setAttribute("aria-expanded", o); document.body.style.overflow = o ? "hidden" : ""; });
 
 
