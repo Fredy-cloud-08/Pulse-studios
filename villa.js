@@ -63,6 +63,9 @@ sun.castShadow = true; sun.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 
 Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 260 });
 sun.shadow.bias = -.0003; sun.shadow.normalBias = .04;
 scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight(0xfff4e8, .9); fill.position.set(60, 30, 70); scene.add(fill);
+const warm = [[-4, 2.6, 0], [4, 2.6, -1], [-1, 6, -1], [7, 6, -1], [13, 6, -1]].map(([x, y, z]) => { const l = new THREE.PointLight(0xffb769, 0, 16, 1.6); l.position.set(x, y, z); scene.add(l); return l; });
+const ups = [[-7, 6.2], [-2, 6.2], [3, 6.2], [8, 6.2]].map(([x, z]) => { const l = new THREE.SpotLight(0xffd2a0, 0, 14, .7, .6, 1.4); l.position.set(x, .3, z); l.target.position.set(x, 6, 4.6); scene.add(l, l.target); return l; });
 
 // reflections: the sky rendered into an environment map, once for the day and once for the dusk
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -118,10 +121,10 @@ const mat = {
   poolIn: M(0x9fd6ea, { roughness: .5 }),
   stone: M(0xffffff, { map: speckle("#e3ded4", ["#b5ae9f", "#f4f1ea"], 3000, [2, 2]), roughness: .9 }),
   gravel: M(0xffffff, { map: speckle("#b9b2a4", ["#7d776b", "#dcd6c9", "#958e80"], 14000, [6, 2]), roughness: 1 }),
-  lake: new THREE.MeshPhysicalMaterial({ color: 0x24485a, roughness: .06, metalness: .2, normalMap: ripples([60, 60]), normalScale: new THREE.Vector2(.12, .12), envMapIntensity: 1.3 }),
+  lake: new THREE.MeshPhysicalMaterial({ color: 0x2f6680, roughness: .04, metalness: .35, normalMap: ripples([60, 60]), normalScale: new THREE.Vector2(.12, .12), envMapIntensity: 1.3 }),
   crane: M(0xf0b429, { alphaMap: tex(64, 64, (g) => { g.strokeStyle = "#fff"; g.lineWidth = 6; g.strokeRect(3, 3, 58, 58); g.beginPath(); g.moveTo(0, 0); g.lineTo(64, 64); g.moveTo(64, 0); g.lineTo(0, 64); g.stroke(); }, [1, 1], false), alphaTest: .5, side: THREE.DoubleSide, roughness: .5 }),
   craneS: M(0xf0b429, { roughness: .5 }), peach: M(0xf5b69e, { roughness: .5 }), hook: M(0x2b2b30, { roughness: .5, metalness: .5 }),
-  trunk: M(0x5a4535), hedge: M(0xffffff, { map: speckle("#3f5f2c", ["#23391a", "#6a8f45", "#52763a"], 12000, [4, 1]), roughness: 1 }),
+  trunk: M(0x5a4535), tire: M(0x16161a, { roughness: .9 }), road: M(0x55575d, { roughness: .95 }), hedge: M(0xffffff, { map: speckle("#3f5f2c", ["#23391a", "#6a8f45", "#52763a"], 12000, [4, 1]), roughness: 1 }),
   lamp: M(0x222222, { emissive: 0xffd59a, emissiveIntensity: 0 }),
   grid: new THREE.LineBasicMaterial({ color: 0xf5b69e, transparent: true, opacity: 0 })
 };
@@ -164,16 +167,18 @@ terrain.geometry.setAttribute("uv", new THREE.Float32BufferAttribute(terrain.geo
 terrain.receiveShadow = true; scene.add(terrain);
 const lake = new THREE.Mesh(new THREE.CircleGeometry(1400, 64).rotateX(-Math.PI / 2), mat.lake); lake.position.y = LAKE_Y; scene.add(lake);
 const SNOW = C(0xf4f6fb), ROCK = C(0x6b7384), FOREST = C(0x2f4430);
-const mountains = new THREE.Mesh(ringGeo(380, 1400, lite ? 26 : 40, lite ? 180 : 320, (x, z, r, a) => {
+const mountains = new THREE.Mesh(ringGeo(380, 1400, lite ? 34 : 64, lite ? 240 : 520, (x, z, r, a) => {
   const back = 1 - .55 * ss(clamp((adist(a, BACK) - .6) / 1.4, 0, 1)), prof = ss(clamp((r - 380) / 420, 0, 1));
   return LAKE_Y - 6 + prof * back * (ridge(x * .003 + 11, z * .003 + 4) * 190 + fbm(x * .02, z * .02, 3) * 20);
 }, (c, x, y) => { c.copy(FOREST).lerp(ROCK, clamp((y - 30) / 50, 0, 1)).lerp(SNOW, clamp((y - 70 - fbm(x * .02, y * .1, 2) * 30) / 14, 0, 1)); }), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }));
+{ const g = mountains.geometry, n = g.attributes.normal, col = g.attributes.color, q = g.attributes.position, c = new THREE.Color();
+  for (let i = 0; i < n.count; i++) { const y = q.getY(i), steep = clamp((.86 - n.getY(i)) * 4, 0, 1) * clamp((y - 8) / 20, 0, 1); c.fromBufferAttribute(col, i).lerp(C(0x575c66), steep * .85).multiplyScalar(.85 + fbm(q.getX(i) * .05, q.getZ(i) * .05, 3) * .3); col.setXYZ(i, c.r, c.g, c.b); } }
 scene.add(mountains);
 
 // forest on the hills: instanced conifers and round trees
 const merge = (...gs) => { const pos = [], nor = []; gs.forEach((g) => { g = g.toNonIndexed(); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); });
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); return g; };
-const forestN = lite ? 450 : 1100, cone = merge(new THREE.CylinderGeometry(.06, .08, .25, 5).translate(0, .12, 0), new THREE.ConeGeometry(.9, .5, 9).translate(0, .4, 0), new THREE.ConeGeometry(.7, .42, 9).translate(0, .62, 0), new THREE.ConeGeometry(.48, .38, 9).translate(0, .82, 0)), crown = leafGeo0(2);
+const forestN = lite ? 450 : 1100, cone = merge(new THREE.CylinderGeometry(.06, .08, .25, 5).translate(0, .12, 0), new THREE.ConeGeometry(.9, .5, 16).translate(0, .4, 0), new THREE.ConeGeometry(.7, .42, 16).translate(0, .62, 0), new THREE.ConeGeometry(.48, .38, 16).translate(0, .82, 0)), crown = leafGeo0(2);
 const conifers = new THREE.InstancedMesh(cone, M(0xffffff, { roughness: 1 }), forestN), rounds = new THREE.InstancedMesh(crown, M(0xffffff, { roughness: 1 }), forestN >> 1);
 { const o = new THREE.Object3D(), c = new THREE.Color(); let n = 0, m = 0, tries = 0;
   while ((n < forestN || m < forestN >> 1) && tries++ < 40000) {
@@ -194,7 +199,7 @@ const soil = new THREE.Mesh(new THREE.PlaneGeometry(PX * 2.2, PZ * 2.4), mat.soi
 const grid = new THREE.LineSegments((() => { const g = new THREE.BufferGeometry(), v = []; for (let x = -PX; x <= PX; x += 3) v.push(x, .06, -PZ, x, .06, PZ); for (let z = -PZ; z <= PZ; z += 3) v.push(-PX, .06, z, PX, .06, z); g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); return g; })(), mat.grid);
 scene.add(grid);
 const stakes = [[-10.5, -6.5], [10.5, -6.5], [-10.5, 6.5], [10.5, 6.5], [16.5, -6.5], [16.5, 4.5]].map(([x, z]) => box(.25, 1.4, .25, mat.peach, x, .7, z));
-const drive = box(12, .08, 7, mat.gravel, -19, .05, -1, scene, false);
+const drive = box(10, .08, 6, mat.gravel, -19, .05, 13, scene, false);
 
 /* ---------- ground floor: plinth, steel columns, slab, glass, larch, concrete ---------- */
 const AX = 18, AZ = 10, Y0 = .5, HA = 3.4, YA = Y0 + HA, SL = .4, YB = YA + SL, HB = 3.3;
@@ -202,9 +207,9 @@ const form = [[AX + 2.6, .1, 0, -AZ / 2 - 1.05], [AX + 2.6, .1, 0, AZ / 2 + 1.05
 const plinth = box(AX + 2.4, Y0, AZ + 2, mat.concrete, 0, Y0 / 2, 0);
 const floorA = box(AX - .2, .04, AZ - .2, mat.oak, 0, Y0 + .02, 0, scene, false);
 const cols = []; for (let i = 0; i <= 6; i++) for (const z of [-AZ / 2 + .1, AZ / 2 - .1]) cols.push(piece(box(.18, HA, .18, mat.steel, -AX / 2 + .1 + i * (AX - .2) / 6, Y0 + HA / 2, z)));
-const slabA = piece(box(AX + .8, SL, AZ + .8, mat.concrete, 0, YA + SL / 2, 0));
+const slabA = piece(box(AX + .8, SL, AZ + .8, [mat.concrete, mat.concrete, mat.concrete, mat.larch, mat.concrete, mat.concrete], 0, YA + SL / 2, 0));
 const wallsA = [];
-for (let i = 0; i < 6; i++) wallsA.push(piece(box(3, HA, .3, mat.concrete, -7.5 + i * 3, Y0 + HA / 2, -AZ / 2 + .15)));
+for (let i = 0; i < 6; i++) wallsA.push(piece(box(3, HA, .3, mat.larch, -7.5 + i * 3, Y0 + HA / 2, -AZ / 2 + .15)));
 for (let j = 0; j < 4; j++) wallsA.push(piece(box(.3, HA, 2.5, mat.larch, -AX / 2 + .15, Y0 + HA / 2, -3.75 + j * 2.5)));
 const glassA = [];
 const pane = (w, h, x, y, z, rotY = 0) => { const g = group(scene, x, y, z); g.rotation.y = rotY; box(w - .02, h, .04, mat.glass, 0, 0, 0, g, false); box(.06, h, .1, mat.steel, -w / 2, 0, 0, g); box(w, .08, .12, mat.steel, 0, -h / 2 + .04, 0, g); box(w, .08, .12, mat.steel, 0, h / 2 - .04, 0, g); return piece(g); };
@@ -221,17 +226,17 @@ const BX0 = -4, BW = 20 / 3, BZ = -1, BD = 10;
 const modules = [0, 1, 2].map((i) => {
   const g = group(scene), w = BW;
   box(w, .3, BD, mat.concrete, 0, .15, 0, g);
-  box(w, HB, .25, mat.plaster, 0, HB / 2, -BD / 2 + .125, g);
-  box(w, .95, .25, mat.plaster, 0, .3 + .475, BD / 2 - .125, g);
-  box(w, .55, .25, mat.plaster, 0, HB - .275, BD / 2 - .125, g);
+  box(w, HB, .25, mat.larch, 0, HB / 2, -BD / 2 + .125, g);
+  box(w, .95, .25, mat.larch, 0, .3 + .475, BD / 2 - .125, g);
+  box(w, .55, .25, mat.larch, 0, HB - .275, BD / 2 - .125, g);
   const gh = HB - .3 - .95 - .55; box(w - .04, gh, .04, mat.glass, 0, 1.25 + gh / 2, BD / 2 - .15, g, false);
   for (let k = 0; k <= 2; k++) box(.06, gh, .1, mat.steel, -w / 2 + k * w / 2, 1.25 + gh / 2, BD / 2 - .12, g);
   box(w - .3, HB - .8, .05, mat.inside, 0, HB / 2, -BD / 2 + .3, g, false);
-  if (i === 0) box(.25, HB, BD, mat.plaster, -w / 2 + .125, HB / 2, 0, g);
+  if (i === 0) box(.25, HB, BD, mat.larch, -w / 2 + .125, HB / 2, 0, g);
   if (i === 2) { box(.04, HB - .35, BD - .3, mat.glass, w / 2 - .1, .3 + (HB - .3) / 2, 0, g, false); box(.25, .3, BD, mat.plaster, w / 2 - .125, HB - .15, 0, g); for (let k = 0; k <= 4; k++) box(.1, HB - .35, .06, mat.steel, w / 2 - .1, .3 + (HB - .3) / 2, -BD / 2 + .15 + k * (BD - .3) / 4, g); }
   shadowy(g); g.userData.home = new THREE.Vector3(BX0 + w * (i + .5), YB, BZ); g.userData.stage = new THREE.Vector3(-30, .05, 2 + i * 11); g.userData.top = HB; return g;
 });
-const roof = group(scene); box(20.8, .4, BD + .8, mat.plaster, 0, .2, 0, roof); box(21, .12, BD + 1, mat.fascia, 0, .46, 0, roof); shadowy(roof);
+const roof = group(scene); box(20.8, .4, BD + .8, [mat.plaster, mat.plaster, mat.plaster, mat.larch, mat.plaster, mat.plaster], 0, .2, 0, roof); box(21, .12, BD + 1, mat.fascia, 0, .46, 0, roof); shadowy(roof);
 roof.userData = { home: new THREE.Vector3(BX0 + 10, YB + HB, BZ), stage: new THREE.Vector3(-41, .05, 12), top: .5 };
 const lifts = [...modules, roof];
 
@@ -248,7 +253,7 @@ const path = []; for (let i = 0; i < 7; i++) path.push(piece(box(1.7, .1, .9, ma
 const hedges = [[-PX + .6, 0, 1, PZ * 2 - 4], [0, -PZ + .6, PX * 2 - 4, 1]].map(([x, z, w, d]) => box(w, 1.4, d, mat.hedge, x, .7, z));
 const lamps = [[-13.6, 8], [-13.6, 12], [-13.6, 16], [17.5, 8], [17.5, 11.5], [1.5, 12]].map(([x, z]) => { const g = group(scene, x, 0, z); box(.14, .9, .14, mat.fascia, 0, .45, 0, g); box(.2, .14, .2, mat.lamp, 0, .9, 0, g, false); return g; });
 const leafMats = [0x5f7f39, 0x4f6d2f, 0x7d9a4b, 0x445f28, 0x6d8c40].map((c) => M(c, { roughness: 1 }));
-function leafGeo0(d = 3) { const g = new THREE.IcosahedronGeometry(1, d), q = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i); const k = 1 + (fbm(v.x * 2 + 9, v.y * 2 + v.z * 1.3) - .5) * .5; q.setXYZ(i, v.x * k, v.y * k, v.z * k); } g.computeVertexNormals(); return g; }
+function leafGeo0(d = 3) { const g = d > 2 ? new THREE.SphereGeometry(1, 28, 20) : new THREE.SphereGeometry(1, 14, 10), q = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i); const k = 1 + (fbm(v.x * 2 + 9, v.y * 2 + v.z * 1.3) - .5) * .5; q.setXYZ(i, v.x * k, v.y * k, v.z * k); } g.computeVertexNormals(); return g; }
 const leafGeo = leafGeo0();
 function tree(x, z, s, delay) {
   const t = group(scene, x, .02, z), k = Math.floor(rand() * 5);
@@ -264,12 +269,34 @@ const blade = new THREE.BufferGeometry();
 blade.setAttribute("position", new THREE.Float32BufferAttribute([-.035, 0, 0, .035, 0, 0, .01, .28, .01, 0, .5, .03], 3)); blade.setIndex([0, 1, 2, 0, 2, 3]); blade.computeVertexNormals();
 const grassN = lite ? 9000 : 32000, grass = new THREE.InstancedMesh(blade, M(0xffffff, { roughness: 1, side: THREE.DoubleSide }), grassN);
 { const o = new THREE.Object3D(), c = new THREE.Color(); let n = 0;
-  const blocked = (x, z) => (Math.abs(x) < AX / 2 + 1.4 && Math.abs(z) < AZ / 2 + 1.2) || (x > 1.5 && x < 17.5 && z > 5.6 && z < 11.6) || (x < -9.8 && x > -25 && z < 2.6 && z > -4.6) || (x > -10.4 && x < -4.6 && z > 5.6 && z < 11.2);
-  while (n < grassN) { const x = rnd(-PX, PX), z = rnd(-PZ, PZ); if (blocked(x, z)) continue;
+  const blocked = (x, z) => (Math.abs(x) < AX / 2 + 1.4 && Math.abs(z) < AZ / 2 + 1.2) || (x > 1.5 && x < 17.5 && z > 5.6 && z < 11.6) || (x < -13.6 && x > -25 && z < 16.4 && z > 9.6) || (x > -10.4 && x < -4.6 && z > 5.6 && z < 11.2);
+  while (n < grassN) { const x = rnd(-PX, PX), z = rnd(-PZ, PZ); if (blocked(x, z) || rand() > Math.min(1, (PX - Math.abs(x)) / 5, (PZ - Math.abs(z)) / 5)) continue;
     o.position.set(x, .02, z); o.rotation.set(rnd(-.25, .25), rnd(0, 6.3), rnd(-.25, .25)); const s = rnd(.6, 1.5); o.scale.set(s, s * rnd(.7, 1.3), s); o.updateMatrix(); grass.setMatrixAt(n, o.matrix);
     grass.setColorAt(n++, c.setHSL(rnd(.2, .27), rnd(.4, .6), rnd(.22, .36) + fbm(x * .2, z * .2, 2) * .08)); } }
 grass.receiveShadow = true; scene.add(grass);
 const lawn = new THREE.Mesh(new THREE.PlaneGeometry(PX * 2.3, PZ * 2.5), M(0x58772f, { roughness: 1, transparent: true, alphaMap: soft })); lawn.rotation.x = -Math.PI / 2; lawn.position.y = .035; lawn.receiveShadow = true; scene.add(lawn);
+
+/* ---------- life on the site: a concrete mixer, a car that comes home, birds ---------- */
+const road = box(40, .06, 5, mat.road, -44, .04, 13, scene, false);
+const wheel = new THREE.CylinderGeometry(.5, .5, .35, 20).rotateX(Math.PI / 2);
+const wheelsOf = (g, xs, z, r = 1) => xs.flatMap((x) => [-z, z].map((zz) => { const w = new THREE.Mesh(wheel, mat.tire); w.scale.setScalar(r); w.position.set(x, .5 * r, zz); g.add(w); return w; }));
+const mixer = group(scene, -70, 0, 13);
+box(7, .5, 2.4, mat.fascia, 0, .9, 0, mixer); box(2.2, 2.2, 2.4, M(0xf5f2ea, { roughness: .5 }), 3, 2.1, 0, mixer); box(.05, .9, 2, mat.glass, 4.12, 2.5, 0, mixer, false);
+const drum = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 4.2, 24).rotateZ(Math.PI / 2 - .25), M(0xf5b69e, { roughness: .45 })); drum.position.set(-.9, 2.4, 0); mixer.add(drum);
+for (let k = 0; k < 4; k++) { const st = new THREE.Mesh(new THREE.TorusGeometry(1.2, .06, 6, 24), mat.fascia); st.rotation.y = Math.PI / 2; st.position.set(-2.4 + k * 1, 2.4 + (k - 1.5) * .26, 0); drum.parent.add(st); }
+const mixWheels = wheelsOf(mixer, [2.9, -1.4, -2.6], 1.1); shadowy(mixer);
+const car = group(scene, -70, 0, 13); const paintM = M(0x1b2a4a, { roughness: .25, metalness: .6 });
+box(4.7, .7, 1.95, paintM, 0, .75, 0, car); box(2.6, .62, 1.75, paintM, -.3, 1.4, 0, car);
+box(2.5, .5, 1.78, mat.glass, -.3, 1.42, 0, car, false);
+const headL = M(0x111111, { emissive: 0xfff2d6, emissiveIntensity: 0 }), tail = M(0x220000, { emissive: 0xff2a2a, emissiveIntensity: 0 });
+[-.65, .65].forEach((z) => { box(.06, .16, .4, headL, 2.36, .85, z, car, false); box(.06, .14, .36, tail, -2.36, .9, z, car, false); });
+const carWheels = wheelsOf(car, [1.5, -1.5], .9, .72); shadowy(car);
+const beam = new THREE.SpotLight(0xfff2d6, 0, 30, .5, .5, 1.2); beam.position.set(2.4, .9, 0); beam.target.position.set(10, 0, 0); car.add(beam, beam.target);
+const birdG = new THREE.BufferGeometry(); birdG.setAttribute("position", new THREE.Float32BufferAttribute([-1, .3, 0, 0, 0, .2, 0, 0, -.2, 1, .3, 0, 0, 0, .2, 0, 0, -.2], 3));
+const birds = [...Array(9)].map((_, i) => { const b = new THREE.Mesh(birdG, new THREE.MeshBasicMaterial({ color: 0x1d2230, side: THREE.DoubleSide, fog: true })); b.userData = { o: i * .07 + rand() * .04, dy: rnd(-3, 3), dz: rnd(-6, 6) }; scene.add(b); return b; });
+const drive_ = (g, ws, x, stopX, a, b, c, d, rot = 0) => { // in from the left between a and b, away between c and d
+  const k = p < c ? ss(clamp((p - a) / (b - a), 0, 1)) : 1 - ss(clamp((p - c) / (d - c), 0, 1));
+  g.visible = p > a && p < d; g.position.x = lerp(x, stopX, k); ws.forEach((w) => { w.rotation.z = -g.position.x / .5; }); return k; };
 
 /* ---------- tower crane ---------- */
 const CR = new THREE.Vector3(-18, 0, -14), MAST = 30, JIB = 42;
@@ -339,14 +366,19 @@ function build() {
   lamps.forEach((l, i) => { const k = seq(i, 6, .7, .76); l.visible = k > 0; l.scale.y = Math.max(.001, k); });
   pool.visible = p > .6; pool.scale.set(1, Math.max(.001, seg(.6, .64)), 1);
   water.visible = seg(.66, .74) > 0; water.position.y = lerp(.08, .42, seg(.66, .74));
+  // the mixer pours the plinth, the car comes home at dusk, birds cross the sky
+  drive_(mixer, mixWheels, -62, -21, .05, .09, .15, .2); drum.rotation.x = p * 160;
+  drive_(car, carWheels, -62, -18, .74, .82, 2, 3);
+  headL.emissiveIntensity = tail.emissiveIntensity = 3 * glow; beam.intensity = 120 * glow * (1 - seg(.84, .9));
+  birds.forEach((b, i) => { const u = b.userData, f = ((p * 2.2 + u.o) % 1); b.position.set(lerp(-160, 160, f), 34 + u.dy + Math.sin(f * 20) * .8, -40 + u.dz); b.rotation.set(0, -Math.PI / 2, 0); b.scale.set(1, 1 + Math.sin(p * 900 + i) * .6, 1); });
   // the sun goes down, lights come on
   const sd = sunDirAt(glow);
   skyU.top.value.copy(DAY.top).lerp(DUSK.top, glow); skyU.mid.value.copy(DAY.mid).lerp(DUSK.mid, glow); skyU.hor.value.copy(DAY.hor).lerp(DUSK.hor, glow); skyU.sunCol.value.copy(DAY.sun).lerp(DUSK.sun, glow); skyU.sunDir.value.copy(sd);
   scene.fog.color.copy(skyU.hor.value);
   sun.position.copy(sd).multiplyScalar(120); sun.color.copy(skyU.sunCol.value); sun.intensity = lerp(3.2, 2, glow);
-  hemi.intensity = lerp(1.1, .9, glow); mat.glass.opacity = lerp(.62, .4, glow); hemi.color.copy(skyU.mid.value).lerp(C(0xffffff), .4);
+  hemi.intensity = lerp(1.3, 1, glow); mat.glass.opacity = lerp(.62, .4, glow); hemi.color.copy(skyU.mid.value).lerp(C(0xffffff), .4);
   scene.environment = glow > .5 ? envDusk : envDay;
-  mat.inside.emissiveIntensity = 2.4 * glow; mat.lamp.emissiveIntensity = 3 * glow; mat.water.emissiveIntensity = .9 * glow;
+  mat.inside.emissiveIntensity = .5 * seg(.3, .5) + 2.6 * glow; warm.forEach((l, i) => { l.intensity = (i < 2 ? seg(.3, .5) * 8 : seg(.55, .62) * 8) + 70 * clamp((glow - i * .08) * 2, 0, 1); }); ups.forEach((l, i) => { l.intensity = 90 * clamp((glow - .3 - i * .06) * 3, 0, 1); }); fill.intensity = lerp(.9, .35, glow); mat.lamp.emissiveIntensity = 3 * glow; mat.water.emissiveIntensity = .9 * glow;
   renderer.toneMappingExposure = lerp(1.15, 1.25, glow);
   return h;
 }
