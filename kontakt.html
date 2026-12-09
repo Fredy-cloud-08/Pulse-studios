@@ -68,7 +68,7 @@
         <div class="f"><input id="f-name" placeholder=" " autocomplete="name" required><label for="f-name">Name *</label></div>
         <div class="f"><input id="f-firm" placeholder=" " autocomplete="organization"><label for="f-firm">Unternehmen</label></div>
       </div>
-      <div class="f"><input id="f-mail" type="email" placeholder=" " autocomplete="email"><label for="f-mail">E-Mail oder Telefon für die Antwort</label></div>
+      <div class="f"><input id="f-mail" type="text" inputmode="email" placeholder=" " autocomplete="email" required><label for="f-mail">E-Mail oder Telefon für die Antwort *</label></div>
     </fieldset>
     <fieldset class="cf-grp"><legend><b>3</b>Worum geht es?</legend>
       <div class="f"><textarea id="f-msg" placeholder=" " rows="4" required></textarea><label for="f-msg">Erzähl uns kurz von deinem Projekt *</label></div>
@@ -79,7 +79,12 @@
         <label><input type="radio" name="when" value="Noch offen" checked><span>Noch offen</span></label>
       </div>
     </fieldset>
-    <div class="cf-send"><button class="btn fill" type="submit">Anfrage senden <i>→</i></button><p class="cf-trust"><span>Kostenlos und unverbindlich</span><span>Antwort persönlich von uns</span></p><p class="note" id="note" role="status"></p></div>
+    <div class="cf-send"><button class="btn fill" type="submit">Anfrage senden <i>→</i></button><p class="cf-trust"><span>Kostenlos und unverbindlich</span><span>Antwort persönlich von uns</span></p><p class="cf-legal">Deine Angaben nutzen wir nur für die Antwort. Mehr in der <a href="datenschutz.html#d4">Datenschutzerklärung</a>.</p><p class="note" id="note" role="status"></p></div>
+    <div class="cf-sent" id="sent" hidden role="status">
+      <span class="cf-ok" aria-hidden="true"></span>
+      <p class="cf-t">Danke, deine Anfrage ist angekommen.</p>
+      <p>Robin oder Frederik melden sich persönlich bei dir. Bis dahin kannst du gern bei unseren <a href="projekte.html">Projekten</a> oder auf <a href="https://www.instagram.com/pulse_movingbrands/" target="_blank" rel="noopener">Instagram</a> vorbeischauen.</p>
+    </div>
     <div class="mailout" id="mailout" hidden>
       <p class="mo-h">Deine Anfrage ist bereit.</p>
       <p class="mo-s">Wähle, wie du sie verschickst. Gesendet ist sie erst, wenn du sie in deinem Mailprogramm abschickst.</p>

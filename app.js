@@ -152,22 +152,33 @@ if (form) {
   const pre = new URLSearchParams(location.search).get("p");
   const pick = pre && form.querySelector(`input[value="${pre === "web" ? "Webdesign" : pre === "social" ? "Social Media" : "Beides"}"]`);
   if (pick) pick.checked = true;
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const v = (id) => document.getElementById(id).value.trim();
-    const miss = ["f-name", "f-msg"].filter((id) => !v(id));
+    const miss = ["f-name", "f-mail", "f-msg"].filter((id) => !v(id));
     form.querySelectorAll(".f").forEach((f) => f.classList.toggle("bad", miss.includes(f.firstElementChild.id)));
-    if (miss.length) { note.className = "note err"; note.textContent = "Bitte Name und Nachricht ausfüllen."; document.getElementById(miss[0]).focus(); return; }
+    if (miss.length) { note.className = "note err"; note.textContent = "Bitte Name, Kontakt und Nachricht ausfüllen."; document.getElementById(miss[0]).focus(); return; }
     const what = form.querySelector("input[name=what]:checked").value;
     const when = form.querySelector("input[name=when]:checked")?.value || "-";
     const subject = "Projektanfrage: " + what, body = `Name: ${v("f-name")}\nUnternehmen: ${v("f-firm") || "-"}\nKontakt: ${v("f-mail") || "-"}\nInteresse: ${what}\nStart: ${when}\n\n${v("f-msg")}`;
+    // send through Formspree; if that fails, fall back to the prepared e-mail below
+    const btn = form.querySelector("button[type=submit]");
+    btn.disabled = true; note.className = "note"; note.textContent = "Wird gesendet …";
+    const contact = v("f-mail"), data = { name: v("f-name"), unternehmen: v("f-firm") || "-", kontakt: contact, interesse: what, start: when, nachricht: v("f-msg"), _subject: subject };
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) data.email = contact; // lets you answer with "reply"
+    try {
+      const r = await fetch("https://formspree.io/f/mrpkepqb", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data) });
+      if (!r.ok) throw new Error(r.status);
+      form.classList.add("sent"); note.textContent = "";
+      $("#sent").hidden = false; $("#sent").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+      return;
+    } catch { btn.disabled = false; note.className = "note err"; note.textContent = "Senden hat nicht geklappt. Schick die Anfrage einfach per E-Mail:"; }
     // mailto does not open everywhere (embedded previews, no mail app): offer Gmail and copying as well
     const q = (s) => encodeURIComponent(s);
     $("#mo-mail").href = `mailto:${MAIL}?subject=${q(subject)}&body=${q(body)}`;
     $("#mo-gmail").href = `https://mail.google.com/mail/?view=cm&fs=1&to=${MAIL}&su=${q(subject)}&body=${q(body)}`;
     $("#mo-text").textContent = `An: ${MAIL}\nBetreff: ${subject}\n\n${body}`;
     $("#mo-copy").onclick = () => copy(`${subject}\n\n${body}`, "Text kopiert. Jetzt in eine E-Mail an " + MAIL + " einfügen.");
-    note.className = "note"; note.textContent = "";
     $("#mailout").hidden = false; $("#mailout").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
   });
 }
