@@ -11,6 +11,12 @@ function run() {
   const cv = document.getElementById("show-c"), stick = sec.querySelector(".sh-sticky");
   const cards = [...sec.querySelectorAll(".sh-card")], end = sec.querySelector(".sh-end"), hint = sec.querySelector(".sh-hint");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hud = sec.querySelector(".sh-hud"), pct = document.getElementById("sh-pct"), chs = [...sec.querySelectorAll(".sh-ch i")], flash = sec.querySelector(".sh-flash");
+  // card titles come in word by word
+  sec.querySelectorAll(".sh-card h3").forEach((h) => { h.innerHTML = h.textContent.trim().split(/\s+/).map((w, i) => `<span class="wd" style="--i:${i}">${w}</span>`).join(" "); });
+  // the devices lean a little toward the mouse
+  let mx = 0, my = 0, tmx = 0, tmy = 0;
+  if (matchMedia("(pointer: fine)").matches) addEventListener("pointermove", (e) => { tmx = e.clientX / innerWidth - .5; tmy = e.clientY / innerHeight - .5; }, { passive: true });
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b), lerp = (a, b, t) => a + (b - a) * t;
   const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const seg = (p, a, b) => ease(clamp((p - a) / (b - a), 0, 1));
@@ -23,6 +29,7 @@ function run() {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, .1, 100);
   scene.environment = studio(R);
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(4, 6, 8); scene.add(key);
+  const sweep = new THREE.DirectionalLight(0xfff1e6, 0); scene.add(sweep); // a light that sweeps across at each milestone
   const rim = new THREE.DirectionalLight(0xbcd4ff, 1.4); rim.position.set(-6, 3, -6); scene.add(rim);
   scene.add(new THREE.HemisphereLight(0xeef2ff, 0x2a2333, .35));
 
@@ -132,6 +139,19 @@ function run() {
     [-3.9, 1.8, -.5, .38, 0x2d5fb0, 1, 1], [3.6, 2, -1.8, .26, 0xe9e8f8, 1, 1], [-4.5, -1.6, -1, .22, 0x8db9f0, 0, 1], [3.2, -2, 1, .3, 0x14151b, 1, 1], [.4, -2.6, -2.5, .18, 0xffffff, 0, 1] ];
   const drops = DROPS.map(([x, y, z, s, c, t, ch], i) => { const m = new THREE.Mesh(t ? dropG : ballG, paint(c)); m.userData = { x, y, z, s, ch, ph: i * 1.7 }; scene.add(m); return m; });
 
+  // ---------- confetti of paint: bursts out of a device when a turn is complete ----------
+  const BITS = 70, bitCol = [0xf5b69e, 0x8db9f0, 0xe9e8f8, 0x2d5fb0, 0xf5a184, 0xffffff];
+  const bits = [...Array(BITS)].map((_, i) => { const m = new THREE.Mesh(i % 3 ? ballG : dropG, paint(bitCol[i % bitCol.length])); m.visible = false; m.userData = { v: new THREE.Vector3(), life: 0, s: 0 }; scene.add(m); return m; });
+  let bi = 0, sweepT = -9;
+  const burst = (at, n = 34) => {
+    for (let k = 0; k < n; k++) { const b = bits[bi++ % BITS], u = b.userData, a = Math.random() * Math.PI * 2, e = Math.random() * 2 - 1, sp = 3 + Math.random() * 5;
+      b.position.copy(at); u.v.set(Math.cos(a) * Math.sqrt(1 - e * e) * sp, e * sp * .7 + 2, Math.sin(a) * Math.sqrt(1 - e * e) * sp * .5); u.life = 1; u.s = .05 + Math.random() * .1; b.visible = true; }
+    sweepT = t; hud.classList.remove("ping"); void hud.offsetWidth; hud.classList.add("ping");
+    const v = at.clone().project(cam); flash.style.setProperty("--fx", ((v.x + 1) * 50).toFixed(1) + "%");
+    flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
+  };
+  const MILES = [.42, .82, .965]; let passed = 0, lastQ = 0, vel = 0;
+
   // ---------- frame ----------
   let W = 0, H = 0, narrow = false;
   const size = () => { W = stick.clientWidth; H = stick.clientHeight; narrow = W < 760; R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); };
@@ -142,6 +162,15 @@ function run() {
     const r = sec.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight), 0, 1);
     ps += (p - ps) * (reduced ? 1 : 1 - Math.exp(-dt * 6));
     const q = ps, bob = reduced ? 0 : 1;
+    vel = lerp(vel, (q - lastQ) / Math.max(dt, .001), .2);
+    // fire a burst each time a milestone is crossed going down; reset going up
+    const now_ = MILES.filter((m) => q >= m).length;
+    if (now_ > passed && !reduced && t > .5) { const at = now_ === 1 ? laptop.position : now_ === 2 ? phone.position : new THREE.Vector3(.6, 0, .5); burst(at.clone(), now_ === 3 ? 60 : 34); }
+    passed = now_; lastQ = q;
+    mx += (tmx - mx) * (1 - Math.exp(-dt * 4)); my += (tmy - my) * (1 - Math.exp(-dt * 4));
+    hud.style.setProperty("--k", q.toFixed(4)); pct.textContent = Math.round(q * 100);
+    const ci = q < .5 ? 0 : q < .86 ? 1 : 2; chs.forEach((c, i) => c.classList.toggle("on", i === ci));
+    sec.style.setProperty("--f", seg(q, .86, .98).toFixed(4));
     sec.style.setProperty("--w", seg(q, .4, .6).toFixed(4)); sec.style.setProperty("--k", q.toFixed(4));
     cards[0].classList.toggle("on", q > .15 && q < .42); cards[1].classList.toggle("on", q > .6 && q < .83);
     end.classList.toggle("on", q > .9); hint.classList.toggle("off", q > .03); sec.classList.toggle("warm", q > .52);
@@ -158,6 +187,7 @@ function run() {
     laptop.position.set(lerp(lerp(side, -11, out), narrow ? -.25 : -.55, fin), lerp((narrow ? 1.1 : -.35) + Math.sin(t * 1.1) * .06 * bob, narrow ? 1.15 : .15, fin), lerp(0, -.6, fin));
     laptop.rotation.set(lerp(.32, .2, fin), lerp(-.5 + spin * Math.PI * 2 + out * 1.2, -.28, fin), lerp(.06 * Math.sin(t * .7) * bob, 0, fin));
     laptop.visible = out < .999 || fin > 0;
+    laptop.rotation.y += mx * .35; laptop.rotation.x += my * .18;
 
     // phone: flies in from the right, turns once (cameras and logo on the back), stands in front at the end
     const inn = seg(q, .44, .58), turn = seg(q, .58, .82);
@@ -166,6 +196,7 @@ function run() {
     phone.position.set(lerp(lerp(11, pside, inn), narrow ? .75 : 1.75, fin), lerp((narrow ? 1.1 : 0) + Math.sin(t * 1.3 + 1) * .07 * bob, narrow ? .45 : -.2, fin), lerp(0, narrow ? 1 : 1.3, fin));
     phone.rotation.set(lerp(.12, .05, fin), lerp(lerp(-2.6, -.45, inn) + turn * Math.PI * 2, -.32, fin), lerp(-.12 + .05 * Math.sin(t * .9) * bob, -.04, fin));
     phone.visible = inn > .001;
+    phone.rotation.y += mx * .45; phone.rotation.x += my * .2;
     const vidOn = phone.visible;
     phoneScreen.material.map = reelReady ? reel : poster;
     fitScreen(reel, 540 / 716); fitScreen(poster, 540 / 1110);
@@ -174,10 +205,16 @@ function run() {
     // drops: drift with the scroll, wobble a little, belong to one chapter each
     const c1 = 1 - seg(q, .4, .5), c2 = seg(q, .48, .6);
     drops.forEach((d) => { const u = d.userData, k = (u.ch ? c2 : c1) * (narrow ? .6 : 1) + fin * .0;
-      d.visible = k > .01; d.scale.set(u.s * k, u.s * k * 1.0, u.s * k);
-      d.position.set(u.x * (narrow ? .55 : 1), u.y + (q - .5) * (u.z + 4) * 1.2 + Math.sin(t * .8 + u.ph) * .12 * bob, u.z);
+      const st = 1 + Math.min(.7, Math.abs(vel) * 4) * bob; // drops stretch when the page moves fast
+      d.visible = k > .01; d.scale.set(u.s * k / Math.sqrt(st), u.s * k * st, u.s * k / Math.sqrt(st));
+      d.position.set(u.x * (narrow ? .55 : 1) + mx * (u.z + 3) * .3, u.y + (q - .5) * (u.z + 4) * 1.2 + Math.sin(t * .8 + u.ph) * .12 * bob - my * (u.z + 3) * .2, u.z);
       d.rotation.set(Math.sin(t * .5 + u.ph) * .25 * bob, t * .3 * bob + u.ph, .2 * Math.sin(u.ph)); });
 
+    bits.forEach((b) => { const u = b.userData; if (!b.visible) return;
+      u.life -= dt * .8; if (u.life <= 0) { b.visible = false; return; }
+      u.v.multiplyScalar(Math.exp(-dt * 2.2)); u.v.y -= dt * 4; b.position.addScaledVector(u.v, dt);
+      b.scale.setScalar(u.s * Math.min(1, u.life * 3)); b.rotation.x += dt * 3; b.rotation.z += dt * 2; });
+    const sw = clamp((t - sweepT) / 1.1, 0, 1); sweep.intensity = sw > 0 && sw < 1 ? Math.sin(sw * Math.PI) * 4 : 0; sweep.position.set(lerp(-10, 10, sw), 4, 6);
     R.render(scene, cam);
   };
   let on = false, raf = 0;
