@@ -1,7 +1,7 @@
 /* All projects live here. To add one: copy the block below, fill it in, put its images in img/work/.
    The overview (projekte.html), the home page and the detail page (projekt.html?id=...) update themselves.
    type: "web" and/or "social". cover: 16:10 picture for the card. shots: optional screenshots with captions.
-   For a website: screens (laptop slideshow, 16:10) and phone (9:19). For a social project: reels (Instagram reel ids). */
+   For a website: screens (laptop slideshow, 16:10) and phone (9:19). For a social project: reels, each [Instagram reel id, own video file, start image] (file and image optional). */
 window.PROJECTS = [
   {
     id: "kdl",
@@ -24,6 +24,20 @@ window.PROJECTS = [
       ["img/work/kdl-2.jpg", "Ein Spieltag, erzählt beim Scrollen"], ["img/work/kdl-5.jpg", "Über mich"],
       ["img/work/kdl-4.jpg", "Galerie mit Filter nach Sportart", true]
     ]
+  },
+  {
+    id: "pulse-reels",
+    title: "PULSE Reels",
+    client: "Eigenes Projekt, @pulse_movingbrands",
+    year: 2026,
+    type: ["social"],
+    short: "Zwei Reels für unseren eigenen Auftritt: ein Produktfilm und eine Website-Tour.",
+    text: "Unser eigener Feed ist unser Testlabor. Im ersten Reel trifft eine Patrone in Zeitlupe auf eine PULSE-Flasche, ein Produktfilm in wenigen Sekunden, der zum Hinschauen zwingt. Im zweiten nehmen wir euch mit auf unsere Website und zeigen, was wir bauen: Vorher und nachher, Karussells, Formulare, am Desktop und am Handy.",
+    services: "Idee, Storyboard, 3D und Schnitt, Texte, Musik, Format für Instagram",
+    highlights: "Zeitlupen-Produktfilm, Website-Tour mit Kapiteln, Schluss mit Aufruf",
+    url: "https://www.instagram.com/pulse_movingbrands/",
+    cover: "img/work/reels-cover.jpg",
+    reels: [["DgqoWnIxi6t", "img/reels/reel-1.mp4", "img/reels/reel-1.webp"], ["DgjBLMwq-3v", "img/reels/reel-2.mp4", "img/reels/reel-2.webp"]]
   }
 ];
 
@@ -41,7 +55,7 @@ const empty = `<a class="pcard empty rv" href="kontakt.html" data-type="web soci
 
 document.querySelectorAll("[data-projects]").forEach((el) => {
   const n = +el.dataset.projects || P.length;
-  el.innerHTML = P.slice(0, n).map(card).join("") + (P.length < n || !el.dataset.projects ? empty : "");
+  el.innerHTML = P.slice(0, n).map(card).join("") + (el.dataset.projects ? "" : empty); // the invitation card only on the overview
 });
 const filters = document.querySelector(".filters");
 if (filters) filters.addEventListener("click", (e) => {
@@ -57,7 +71,7 @@ if (host) {
   const dev = p.screens ? `<div class="case-dev rv"><div class="laptop"><div class="lt-screen"><div class="slides" id="slides">${p.screens.map(([s, c], k) => `<img src="${esc(s)}" alt="${esc(c)}"${k ? ' loading="lazy"' : ' class="on"'}>`).join("")}</div></div><div class="lt-base"></div></div>
     ${p.phone ? `<div class="case-phone"><div><img src="${esc(p.phone)}" alt="Die Website auf dem Handy" loading="lazy"></div></div>` : ""}</div>
     <div class="tabs" id="tabs" role="group" aria-label="Bildschirm wählen">${p.screens.map(([, c], k) => `<button type="button"${k ? "" : ' class="on"'}>${esc(c)}</button>`).join("")}</div>` : "";
-  const reels = p.reels ? `<div class="reels">${p.reels.map((r, k) => `<div class="phone rv" style="--d:${k * .12}s"><button class="poster" type="button" data-reel="${esc(r)}" data-title="Reel für ${esc(p.client)}"><span class="play" aria-hidden="true"></span><b>Reel ${String(k + 1).padStart(2, "0")}</b><small>${esc(p.client)}</small><span class="sr">Reel abspielen</span></button></div>`).join("")}</div>` : "";
+  const reels = p.reels ? `<div class="reels">${p.reels.map(([r, v, im], k) => `<div class="phone rv" style="--d:${k * .12}s"><button class="poster" type="button" data-reel="${esc(r)}"${v ? ` data-video="${esc(v)}"` : ""}${im ? ` data-poster="${esc(im)}" style="--cover:url(${esc(im)})"` : ""} data-title="Reel für ${esc(p.client)}"><span class="play" aria-hidden="true"></span><b>Reel ${String(k + 1).padStart(2, "0")}</b><small>${esc(p.client)}</small><span class="sr">Reel abspielen</span></button></div>`).join("")}</div>` : "";
   host.innerHTML = `
   <header class="ph"><div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div><div class="wrap">
     <p class="label rv"><a href="projekte.html" style="text-decoration:none">Projekte</a> · ${p.year}</p>
@@ -66,8 +80,8 @@ if (host) {
   </div></header>
   <section class="band tight"><div class="wrap">${dev}${reels}
     <div class="case-txt">
-      <div><p class="label rv">Über das Projekt</p><p class="rv" style="font-size:clamp(18px,1.4vw,21px);color:var(--ink)">${esc(p.text)}</p>
-      ${p.url ? `<a class="btn fill rv" href="${esc(p.url)}" target="_blank" rel="noopener">Website besuchen <i>↗</i></a>` : ""}</div>
+      <div><p class="label rv">Über das Projekt</p><p class="rv" style="font-size:clamp(18px,1.4vw,21px);color:var(--fg)">${esc(p.text)}</p>
+      ${p.url ? `<a class="btn fill rv" href="${esc(p.url)}" target="_blank" rel="noopener">${p.type.includes("web") ? "Website besuchen" : "Auf Instagram ansehen"} <i>↗</i></a>` : ""}</div>
       <ul class="meta rv" style="--d:.15s"><li><span>Kunde</span><b>${esc(p.client)}</b></li><li><span>Leistung</span><b>${esc(p.services)}</b></li>
       ${p.highlights ? `<li><span>Highlights</span><b>${esc(p.highlights)}</b></li>` : ""}<li><span>Jahr</span><b>${p.year}</b></li></ul>
     </div>

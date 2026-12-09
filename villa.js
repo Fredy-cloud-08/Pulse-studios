@@ -56,7 +56,7 @@ const lattice = tex(64, 64, (g) => { g.strokeStyle = "#fff"; g.lineWidth = 6; g.
 
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .85, ...o });
 const mat = {
-  ground: M(0xe6dfd2, { alphaMap: radial, transparent: true }),
+  ground: M(0x6f7088, { alphaMap: radial, transparent: true }),
   soil: M(0xffffff, { map: noise("#cbbfa8", ["#8f7f66", "#e8dcc6", "#a89878"], 3000, [8, 6]) }),
   grass: M(0xffffff, { map: noise("#8aa865", ["#5f7f42", "#a8c27c", "#6d8d4c"], 6000, [10, 8]), roughness: 1, transparent: true }),
   concrete: M(0xffffff, { map: noise("#d3d0c9", ["#9a968e", "#efece6"], 2500, [3, 3]), roughness: .95 }),

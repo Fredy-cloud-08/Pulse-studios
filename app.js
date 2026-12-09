@@ -1,9 +1,9 @@
-/* PULSE: curtain between pages, cursor, nav, line and image reveals, hero scroll scene, lit statement,
+/* PULSE: curtain between pages, cursor, nav, line and image reveals, lit statement, autoplaying reels,
    parallax, reels, project slideshow, mailto form. Every part checks that its page has it. */
 {
 const root = document.documentElement, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const clamp = (v, a, b) => Math.min(Math.max(v, a), b), ss = (t) => t * t * (3 - 2 * t);
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
 // curtain lifts once fonts are in, then the reveals start
 const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
@@ -41,20 +41,13 @@ menu.addEventListener("click", () => { const o = nav.classList.toggle("open"); m
 
 
 // scroll-driven parts, one rAF per frame
-const hero = $(".hero"), cap = $(".h-cap"), lit = $(".lit"), pars = $$("[data-par]");
+const lit = $(".lit"), pars = $$("[data-par]");
 if (lit) lit.innerHTML = lit.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(" ");
 const words = lit ? [...lit.querySelectorAll(".w")] : [];
 let raf = 0;
 const frame = () => {
   raf = 0;
-  const H = innerHeight, W = innerWidth;
-  if (hero) {
-    // 0-.22 the wordmark steps back, .08-.62 website, reel and photo rise one after another, .6-.8 the caption
-    const r = hero.getBoundingClientRect(), q = clamp(-r.top / (r.height - H), 0, 1), st = hero.style;
-    const seg = (a, b) => ss(clamp((q - a) / (b - a), 0, 1)).toFixed(3);
-    st.setProperty("--a", seg(0, .22)); st.setProperty("--b1", seg(.08, .38)); st.setProperty("--b2", seg(.2, .5)); st.setProperty("--b3", seg(.32, .62)); st.setProperty("--c", seg(.6, .8));
-    cap.classList.toggle("on", q > .7);
-  }
+  const H = innerHeight;
   if (lit) {
     const r = lit.getBoundingClientRect(), k = clamp((H * .8 - r.top) / (r.height + H * .3), 0, 1), n = Math.round(k * words.length);
     words.forEach((w, i) => w.classList.toggle("on", i < n));
@@ -77,6 +70,16 @@ $$(".poster").forEach((b) => b.addEventListener("click", () => {
   f.src = `https://www.instagram.com/reel/${b.dataset.reel}/embed`; f.title = b.dataset.title; f.allow = "autoplay; encrypted-media";
   b.replaceWith(f);
 }));
+
+// muted reels that play by themselves, only while on screen
+const autos = $$("video[data-auto]");
+if (autos.length && !reduced) {
+  const vio = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: .25 });
+  autos.forEach((v) => vio.observe(v));
+}
+// home hero: the client website pages through its screens
+const hx = $$("#hx-slides img");
+if (hx.length && !reduced) { let k = 0; setInterval(() => { hx[k].classList.remove("on"); k = (k + 1) % hx.length; hx[k].classList.add("on"); }, 3200); }
 
 // project slideshow
 const slides = $$("#slides img"), tabs = $$("#tabs button");
