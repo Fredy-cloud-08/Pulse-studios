@@ -59,7 +59,7 @@ scene.fog = new THREE.Fog(DAY.hor.clone(), 140, 1700);
 
 const hemi = new THREE.HemisphereLight(0xdfe9ff, 0x5f6b45, 1.1); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff0db, 3.2);
-sun.castShadow = true; sun.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048);
+sun.castShadow = true; sun.shadow.mapSize.set(lite ? 1024 : 4096, lite ? 1024 : 4096);
 Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 260 });
 sun.shadow.bias = -.0003; sun.shadow.normalBias = .04;
 scene.add(sun, sun.target);
@@ -128,6 +128,7 @@ const mat = {
   lamp: M(0x222222, { emissive: 0xffd59a, emissiveIntensity: 0 }),
   grid: new THREE.LineBasicMaterial({ color: 0xf5b69e, transparent: true, opacity: 0 })
 };
+[mat.larch, mat.deck, mat.oak, mat.concrete, mat.stone, mat.gravel].forEach((m) => { m.bumpMap = m.map; m.bumpScale = 1.2; });
 mat.crane.alphaMap.wrapS = mat.crane.alphaMap.wrapT = THREE.RepeatWrapping;
 
 function box(w, h, d, m, x, y, z, parent = scene, cast = true) {
@@ -248,6 +249,13 @@ box(PL + 1, .5, .5, mat.stone, 0, .25, -PW / 2 - .25, pool); box(PL + 1, .5, .5,
 box(.5, .5, PW, mat.stone, -PL / 2 - .25, .25, 0, pool); box(.5, .5, PW, mat.stone, PL / 2 + .25, .25, 0, pool);
 box(PL, .05, PW, mat.poolIn, 0, .06, 0, pool, false);
 const water = box(PL, .06, PW, mat.water, 0, .1, 0, pool, false);
+// outdoor furniture: two loungers in larch with linen cushions and a parasol
+{ const linen = M(0xefe8dc, { roughness: 1 }), cloth = M(0xe9dcc4, { roughness: 1, side: THREE.DoubleSide });
+  [-1.4, 1.4].forEach((x) => { const g = group(pool, x - 2, 0, PW / 2 + 1.7);
+    box(.75, .14, 2.1, mat.deck, 0, .32, 0, g); [[-.3, -.95], [.3, -.95], [-.3, .95], [.3, .95]].forEach(([a, b]) => box(.06, .3, .06, mat.deck, a, .15, b, g));
+    box(.68, .1, 1.3, linen, 0, .44, .35, g); const back = box(.68, .1, .8, linen, 0, .62, -.6, g); back.rotation.x = .6; });
+  const um = group(pool, 1.6, 0, PW / 2 + 1.9); box(.07, 2.6, .07, mat.fascia, 0, 1.3, 0, um);
+  const top = new THREE.Mesh(new THREE.ConeGeometry(1.7, .55, 12, 1, true), cloth); top.position.y = 2.65; um.add(top); }
 shadowy(pool);
 const path = []; for (let i = 0; i < 7; i++) path.push(piece(box(1.7, .1, .9, mat.stone, -12.5 + (i % 2) * .4, .06, 6 + i * 1.6, scene, false)));
 const hedges = [[-PX + .6, 0, 1, PZ * 2 - 4], [0, -PZ + .6, PX * 2 - 4, 1]].map(([x, z, w, d]) => box(w, 1.4, d, mat.hedge, x, .7, z));
@@ -267,7 +275,8 @@ const trees = [[-22, -14, 1.5, 0], [-15, -16, 1.2, .1], [21, -14, 1.6, .05], [24
 // grass blades on the plot, they grow when the garden starts
 const blade = new THREE.BufferGeometry();
 blade.setAttribute("position", new THREE.Float32BufferAttribute([-.035, 0, 0, .035, 0, 0, .01, .28, .01, 0, .5, .03], 3)); blade.setIndex([0, 1, 2, 0, 2, 3]); blade.computeVertexNormals();
-const grassN = lite ? 9000 : 32000, grass = new THREE.InstancedMesh(blade, M(0xffffff, { roughness: 1, side: THREE.DoubleSide }), grassN);
+blade.setAttribute("color", new THREE.Float32BufferAttribute([.38, .38, .32, .38, .38, .32, .9, .95, .8, 1.25, 1.3, 1.1], 3)); // dark at the root, light at the tip
+const grassN = lite ? 9000 : 40000, grass = new THREE.InstancedMesh(blade, M(0xffffff, { roughness: .9, side: THREE.DoubleSide, vertexColors: true }), grassN);
 { const o = new THREE.Object3D(), c = new THREE.Color(); let n = 0;
   const blocked = (x, z) => (Math.abs(x) < AX / 2 + 1.4 && Math.abs(z) < AZ / 2 + 1.2) || (x > 1.5 && x < 17.5 && z > 5.6 && z < 11.6) || (x < -13.6 && x > -25 && z < 16.4 && z > 9.6) || (x > -10.4 && x < -4.6 && z > 5.6 && z < 11.2);
   while (n < grassN) { const x = rnd(-PX, PX), z = rnd(-PZ, PZ); if (blocked(x, z) || rand() > Math.min(1, (PX - Math.abs(x)) / 5, (PZ - Math.abs(z)) / 5)) continue;

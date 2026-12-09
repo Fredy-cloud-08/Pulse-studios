@@ -238,7 +238,7 @@ html:not(.js) .curtain{display:none}
 /* build story (webdesign page): the villa */
 .build{position:relative;height:620vh;background:var(--paper)}
 .b-sticky{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;background:radial-gradient(ellipse 80% 70% at 62% 60%,#fff,var(--lav) 120%)}
-#build-c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.b-sticky>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .b-head{position:absolute;left:max(5vw,20px);top:118px;max-width:38%;pointer-events:none}
 .b-head .h2{font-size:clamp(32px,3.6vw,56px);margin:0}
 .b-steps{position:absolute;left:max(5vw,20px);bottom:76px;margin:0;padding:0;list-style:none;width:min(400px,36%);height:140px;pointer-events:none}
@@ -805,3 +805,22 @@ body{color:var(--fg)}
 @media(prefers-reduced-motion:reduce){.stamp,.cs-phone img{animation:none}}
 .cs-live .disp{font-size:clamp(36px,6vw,96px);margin:0;font-weight:800}
 @media(max-width:600px){.cs-hero .h1{font-size:12vw}}
+
+/* ---------- webdesign: second example, the iced matcha ---------- */
+.build.mt .b-sticky{background:radial-gradient(ellipse 78% 78% at 58% 50%,#c3d78e,#8aa64c 45%,#4a6124)}
+.build.mt .b-sticky::after{background:linear-gradient(90deg,rgb(22 34 8/.6),rgb(22 34 8/.16) 38%,transparent 55%)}
+.mt .b-head .label,.mt .b-head .h2 em{color:#e6f5b9}
+.mt .b-steps em{color:#2d4310;background:#d9eca0}
+.mt .b-steps span{color:rgb(240 248 225/.82)}
+.mt .b-bar{background:rgb(255 255 255/.2)}
+.mt .b-bar i{background:linear-gradient(90deg,#e6f5b9,#fff)}
+@media(max-width:1000px){.mt .b-steps{background:rgb(24 36 10/.82)}}
+.mtc .es-hero-txt{background:linear-gradient(90deg,rgb(243 245 236/.95) 55%,rgb(243 245 236/0))}
+.mtc .es-hero-txt small,.mtc .es-sec small,.mtc .es-hero-txt h3 em,.mtc .es-cards span{color:#56781f}
+.mtc .es-sec{background:#f3f5ec}
+.mtc .es-cards div{background:#e1ead0}
+.mtc .es-gallery figure{background:#cfdcb2}
+.mtc .es-steps li{border-top-color:#7fa33a}
+.mtc .es-foot{background:#1f2a12;color:#eef5dc}
+.mtc .es-foot p{color:#bccaa0}
+@media(max-width:700px){.mtc .es-hero-txt{background:linear-gradient(180deg,rgb(243 245 236/.95) 65%,rgb(243 245 236/0))}}
