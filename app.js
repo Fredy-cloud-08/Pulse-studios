@@ -47,6 +47,21 @@ document.addEventListener("click", (e) => {
 });
 addEventListener("pageshow", (e) => { if (e.persisted) { root.classList.remove("leaving"); lift(); } });
 
+// the 3D scenes (and three.js) load only when their section is about to come into view
+[["show", "./show.js"], ["bau", "./villa.js"], ["mt", "./matcha.js"]].forEach(([id, src]) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const io3 = new IntersectionObserver((en) => { if (en[0].isIntersecting) { io3.disconnect(); import(src).catch((e) => console.warn(e)); } }, { rootMargin: "150% 0px" });
+  io3.observe(el);
+});
+// long scroll animations can be skipped: jump straight to the finished state at their end
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-skip]");
+  if (!b) return;
+  const sec = b.closest("section");
+  scrollTo({ top: sec.offsetTop + sec.offsetHeight - innerHeight, behavior: "instant" });
+});
+
 // cursor: a dot and a ring that follows a little late
 if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reduced) {
   const dot = document.createElement("i"), ring = document.createElement("i");

@@ -850,3 +850,24 @@ body{color:var(--fg)}
 .hx-c .hx-stage{background:radial-gradient(28% 46% at 23% 58%,rgb(var(--emer)/.6),transparent 72%),radial-gradient(22% 40% at 50% 38%,rgb(var(--gold)/.38),transparent 72%),radial-gradient(24% 46% at 79% 52%,rgb(var(--plum)/.6),transparent 72%)}
 .build.mt{height:780vh}
 .build:not(.mt){height:760vh}
+
+/* ---------- one palette: navy as the ground, peach for actions, champagne for highlights ---------- */
+:root{--gold:#e6cf9f;--gold-d:#c9a86a;--blue-d:#e6cf9f}
+h1 em,h2 em,h3 em,.disp em,.dark h1 em,.dark h2 em,.dark .disp em{color:var(--gold)}
+.tags span,.person .role,.incl span{background:rgb(230 207 159/.12);color:var(--gold)}
+.legal a{color:var(--gold)}
+.b-bar i,.cs-prog i{background:linear-gradient(90deg,var(--gold),var(--peach))}
+.foot-name{background:linear-gradient(100deg,var(--gold),#f4ece0 50%,var(--peach));-webkit-background-clip:text;background-clip:text}
+.label::before{background:var(--peach)}
+/* hero: the jewel tones become the palette's own: ice blue, champagne, peach */
+.hx-c .hx-stage{--emer:141 185 240;--plum:245 161 132}
+.hx-c .hx-tilt>.hx-web .bw-bar{background:linear-gradient(90deg,#16204a,#22336b 60%,#2b3f7c)}
+.hx-c .hx-tilt>.hx-phone{background:linear-gradient(145deg,#fbe0d2,#d98a6e 35%,#4a2418 52%,#e7a58c 75%,#fde8dc)}
+/* the example sites keep their own colours on purpose: they show what a client could get */
+
+/* ---------- skip a long animation ---------- */
+.skip{position:absolute;z-index:6;right:max(5vw,20px);top:118px;display:inline-flex;gap:8px;align-items:center;padding:9px 16px;border-radius:99px;border:1px solid rgb(255 255 255/.22);background:rgb(8 10 20/.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:inherit;font-size:12px;font-weight:600;letter-spacing:.02em;cursor:pointer;opacity:calc(1 - var(--m,0) * 3);transition:background .3s,border-color .3s}
+.skip:hover{background:rgb(8 10 20/.8);border-color:var(--gold)}
+.skip i{font-style:normal;color:var(--gold)}
+.sh-sticky .skip{top:auto;bottom:40px;right:auto;left:max(5vw,20px);opacity:calc(1 - var(--f,0) * 3)}
+@media(max-width:1000px){.skip{top:auto;bottom:240px;right:16px;padding:7px 12px;font-size:11px}.sh-sticky .skip{bottom:24px;left:16px}}
