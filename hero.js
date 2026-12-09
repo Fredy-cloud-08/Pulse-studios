@@ -12,6 +12,10 @@
   });
   hx.addEventListener("pointerleave", () => { tilt.style.setProperty("--rx", "0deg"); tilt.style.setProperty("--ry", "0deg"); });
 
+  // scrolling opens the fan: the side devices turn toward you
+  const fan = () => stage.style.setProperty("--s", Math.min(1, Math.max(0, scrollY / (innerHeight * .7))).toFixed(3));
+  addEventListener("scroll", () => requestAnimationFrame(fan), { passive: true }); fan();
+
   // only animate while the hero is on screen
   let on = true;
   new IntersectionObserver((en) => { on = en[0].isIntersecting; }).observe(hx);

@@ -8,19 +8,31 @@ const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 // curtain lifts once fonts are in, then the reveals start
 const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
 const io = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -10% 0px" });
+// the curtain: PULSE in glass over glowing colour; it flows away upward with a curved edge
+const curtain = $(".curtain");
+const lift = () => {
+  if (!curtain) return;
+  if (reduced || !curtain.animate) { curtain.style.display = "none"; return; }
+  curtain.getAnimations().forEach((a) => a.cancel());
+  curtain.animate([{ clipPath: "ellipse(150% 150% at 50% 0%)" }, { clipPath: "ellipse(150% 0% at 50% 0%)" }], { duration: 1100, easing: "cubic-bezier(.75,0,.2,1)", fill: "forwards" });
+};
 Promise.race([fonts, new Promise((r) => setTimeout(r, 1500))]).then(() => {
   root.classList.add("ready");
-  setTimeout(() => $$(".mask,.rv,.reveal").forEach((el) => io.observe(el)), reduced ? 0 : 450);
+  setTimeout(lift, reduced ? 0 : 380);
+  setTimeout(() => $$(".mask,.rv,.reveal").forEach((el) => io.observe(el)), reduced ? 0 : 650);
 });
-// leaving: the curtain falls, then the next page lifts it
+// leaving: the curtain rises from below, the glass letters come up, then the next page lifts it
 document.addEventListener("click", (e) => {
   const a = e.target.closest("a[href]");
-  if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || reduced) return;
+  if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || reduced || !curtain || !curtain.animate) return;
   const u = new URL(a.href, location.href);
   if (u.origin !== location.origin || !u.pathname.endsWith(".html") || u.pathname === location.pathname) return;
-  e.preventDefault(); root.classList.add("leaving"); setTimeout(() => { location.href = a.href; }, 650);
+  e.preventDefault(); root.classList.add("leaving");
+  curtain.getAnimations().forEach((an) => an.cancel());
+  curtain.animate([{ clipPath: "ellipse(150% 0% at 50% 100%)" }, { clipPath: "ellipse(150% 150% at 50% 100%)" }], { duration: 750, easing: "cubic-bezier(.7,0,.25,1)", fill: "forwards" });
+  setTimeout(() => { location.href = a.href; }, 900);
 });
-addEventListener("pageshow", (e) => { if (e.persisted) root.classList.remove("leaving"); });
+addEventListener("pageshow", (e) => { if (e.persisted) { root.classList.remove("leaving"); lift(); } });
 
 // cursor: a dot and a ring that follows a little late
 if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reduced) {
@@ -117,9 +129,23 @@ if (form) {
     const v = (id) => document.getElementById(id).value.trim();
     if (!v("f-name") || !v("f-msg")) { note.className = "note err"; note.textContent = "Bitte Name und Nachricht ausfüllen."; return; }
     const what = form.querySelector("input[name=what]:checked").value;
-    const body = `Name: ${v("f-name")}\nUnternehmen: ${v("f-firm") || "-"}\nInteresse: ${what}\n\n${v("f-msg")}`;
-    location.href = `mailto:contact.pulse26@gmail.com?subject=${encodeURIComponent("Projektanfrage: " + what)}&body=${encodeURIComponent(body)}`;
-    note.className = "note"; note.textContent = "Dein Mailprogramm öffnet sich. Falls nicht: contact.pulse26@gmail.com";
+    const subject = "Projektanfrage: " + what, body = `Name: ${v("f-name")}\nUnternehmen: ${v("f-firm") || "-"}\nInteresse: ${what}\n\n${v("f-msg")}`;
+    // mailto does not open everywhere (embedded previews, no mail app): offer Gmail and copying as well
+    const q = (s) => encodeURIComponent(s);
+    $("#mo-mail").href = `mailto:${MAIL}?subject=${q(subject)}&body=${q(body)}`;
+    $("#mo-gmail").href = `https://mail.google.com/mail/?view=cm&fs=1&to=${MAIL}&su=${q(subject)}&body=${q(body)}`;
+    $("#mo-text").textContent = `An: ${MAIL}\nBetreff: ${subject}\n\n${body}`;
+    $("#mo-copy").onclick = () => copy(`${subject}\n\n${body}`, "Text kopiert. Jetzt in eine E-Mail an " + MAIL + " einfügen.");
+    note.className = "note"; note.textContent = "";
+    $("#mailout").hidden = false; $("#mailout").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
   });
 }
+
+// e-mail links: also copy the address, because a mail app does not open everywhere
+const MAIL = "contact.pulse26@gmail.com";
+const toast = document.createElement("p"); toast.className = "toast"; toast.setAttribute("role", "status"); document.body.append(toast);
+let toastT = 0;
+const say = (t) => { toast.textContent = t; toast.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove("on"), 3600); };
+const copy = (text, msg) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => say(msg), () => say("Kopieren ging nicht. Bitte von Hand markieren."));
+document.addEventListener("click", (e) => { if (e.target.closest("[data-copy]")) { copy(MAIL, `${MAIL} kopiert.`); return; } const a = e.target.closest('a[href^="mailto:"]'); if (a && !a.closest("#mailout")) copy(MAIL, `${MAIL} kopiert. Öffnet sich kein Mailprogramm, einfach in eine neue E-Mail einfügen.`); });
 }

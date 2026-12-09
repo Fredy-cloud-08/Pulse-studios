@@ -13,7 +13,7 @@
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<div class="curtain" aria-hidden="true"><img src="img/logo.png" alt=""></div>
+<div class="curtain" aria-hidden="true"><i class="cv-b"></i><i class="cv-b"></i><i class="cv-b"></i><p class="glass" data-t="PULSE"><span>P</span><span>U</span><span>L</span><span>S</span><span>E</span></p><svg class="cv-ecg" viewBox="0 0 1100 70" preserveAspectRatio="none"><path pathLength="1" d="M0 40H430l14-26 18 52 16-44 12 18h30l10-8 10 8H1100"/></svg><small>We make brands move.</small></div>
 
 <nav class="nav" aria-label="Hauptnavigation">
   <a class="brand" href="index.html" aria-label="PULSE Startseite"><img src="img/logo.png" alt=""><span>PULSE</span></a>
@@ -30,7 +30,7 @@
 
 <section class="band tint-lav"><div class="wrap c-grid">
   <div class="c-info">
-    <p class="rv"><span>E-Mail</span><a href="mailto:contact.pulse26@gmail.com">contact.pulse26@gmail.com</a></p>
+    <p class="rv"><span>E-Mail</span><a href="mailto:contact.pulse26@gmail.com">contact.pulse26@gmail.com</a><button class="copy" type="button" data-copy>Adresse kopieren</button></p>
     <p class="rv"><span>Instagram</span><a href="https://www.instagram.com/pulse_movingbrands/" target="_blank" rel="noopener">@pulse_movingbrands</a></p>
     <p class="rv"><span>Robin Bühler</span><a href="https://www.instagram.com/robinxbuehler/" target="_blank" rel="noopener">@robinxbuehler</a></p>
     <p class="rv"><span>Frederik Lutz</span><a href="https://www.instagram.com/_.08_.fredy/" target="_blank" rel="noopener">@_.08_.fredy</a></p>
@@ -47,6 +47,12 @@
     </div>
     <div class="f"><textarea id="f-msg" placeholder=" " rows="4"></textarea><label for="f-msg">Worum geht es? *</label></div>
     <div class="btns"><button class="btn fill" type="submit">Anfrage senden <i>→</i></button><p class="note" id="note" role="status"></p></div>
+    <div class="mailout" id="mailout" hidden>
+      <p class="mo-h">Deine Anfrage ist bereit.</p>
+      <p class="mo-s">Wähle, wie du sie verschickst. Gesendet ist sie erst, wenn du sie in deinem Mailprogramm abschickst.</p>
+      <pre id="mo-text"></pre>
+      <div class="btns"><a class="btn fill" id="mo-mail" href="mailto:contact.pulse26@gmail.com">Im Mailprogramm öffnen <i>→</i></a><a class="btn" id="mo-gmail" href="https://mail.google.com/" target="_blank" rel="noopener">In Gmail öffnen</a><button class="btn" type="button" id="mo-copy">Text kopieren</button></div>
+    </div>
   </form>
 </div></section>
 
