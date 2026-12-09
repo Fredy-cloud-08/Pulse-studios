@@ -125,7 +125,7 @@ function tour() {
     sec.style.setProperty("--pan", ((p * n) % 1).toFixed(3));
     go(Math.min(n - 1, Math.floor(p * n)));
   };
-  addEventListener("scroll", () => requestAnimationFrame(onScroll), { passive: true }); addEventListener("resize", () => aim(at));
+  let sq = 0; addEventListener("scroll", () => { if (!sq) sq = requestAnimationFrame(() => { sq = 0; onScroll(); }); }, { passive: true }); addEventListener("resize", () => aim(at));
   aim(0); onScroll();
 }
 const P = window.PROJECTS, esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

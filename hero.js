@@ -14,7 +14,7 @@
 
   // scrolling opens the fan: the side devices turn toward you
   const fan = () => stage.style.setProperty("--s", Math.min(1, Math.max(0, scrollY / (innerHeight * .7))).toFixed(3));
-  addEventListener("scroll", () => requestAnimationFrame(fan), { passive: true }); fan();
+  let fq = 0; addEventListener("scroll", () => { if (!fq) fq = requestAnimationFrame(() => { fq = 0; fan(); }); }, { passive: true }); fan();
 
   // only animate while the hero is on screen
   let on = true;

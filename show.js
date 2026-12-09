@@ -22,7 +22,7 @@ function run() {
   const seg = (p, a, b) => ease(clamp((p - a) / (b - a), 0, 1));
 
   const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: "high-performance" });
-  R.setPixelRatio(Math.min(devicePixelRatio, 2));
+  R.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer: coarse), (max-width: 760px)").matches ? 1.25 : 2));
   R.outputColorSpace = THREE.SRGBColorSpace;
   R.toneMapping = THREE.ACESFilmicToneMapping;
   R.toneMappingExposure = 1.05;

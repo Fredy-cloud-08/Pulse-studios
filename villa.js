@@ -21,7 +21,7 @@ const seq = (i, n, a, b, dur = .02) => clamp((p - (a + (n > 1 ? i * (b - a - dur
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: "high-performance" }); }
 catch { browser.style.opacity = 1; browser.classList.add("live", "done"); throw new Error("WebGL not available: showing the finished website only"); }
-const DPR = Math.min(devicePixelRatio || 1, lite ? 1.5 : 2);
+const DPR = Math.min(devicePixelRatio || 1, lite ? 1.25 : 2);
 renderer.setPixelRatio(DPR);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;

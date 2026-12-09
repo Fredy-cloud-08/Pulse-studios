@@ -20,7 +20,7 @@ const seg = (a, b) => ss(clamp((p - a) / (b - a), 0, 1));
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: "high-performance" }); }
 catch { browser.style.opacity = 1; browser.classList.add("live", "done"); throw new Error("WebGL not available: showing the finished website only"); }
-const DPR = Math.min(devicePixelRatio || 1, lite ? 1.5 : 2);
+const DPR = Math.min(devicePixelRatio || 1, lite ? 1.25 : 2);
 renderer.setPixelRatio(DPR);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.localClippingEnabled = true; renderer.autoClear = false;

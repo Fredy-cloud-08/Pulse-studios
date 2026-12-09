@@ -14,7 +14,9 @@ const lift = () => {
   if (!curtain) return;
   if (reduced || !curtain.animate) { curtain.style.display = "none"; return; }
   curtain.getAnimations().forEach((a) => a.cancel());
-  curtain.animate([{ clipPath: "ellipse(150% 150% at 50% 0%)" }, { clipPath: "ellipse(150% 0% at 50% 0%)" }], { duration: 1100, easing: "cubic-bezier(.75,0,.2,1)", fill: "forwards" });
+  // transform only: a clip-path animation repaints the whole screen every frame on iPad
+  curtain.style.borderRadius = "0 0 50% 50% / 0 0 14vh 14vh";
+  curtain.animate([{ transform: "translateY(0)" }, { transform: "translateY(calc(-100% - 2px))" }], { duration: 1000, easing: "cubic-bezier(.75,0,.2,1)", fill: "forwards" });
 };
 // the very first visit of the home page: PULSE in glass stays until the visitor scrolls
 let fromSite = false; try { fromSite = new URL(document.referrer).origin === location.origin; } catch {}
@@ -42,18 +44,21 @@ document.addEventListener("click", (e) => {
   if (u.origin !== location.origin || !u.pathname.endsWith(".html") || u.pathname === location.pathname) return;
   e.preventDefault(); root.classList.add("leaving");
   curtain.getAnimations().forEach((an) => an.cancel());
-  curtain.animate([{ clipPath: "ellipse(150% 0% at 50% 100%)" }, { clipPath: "ellipse(150% 150% at 50% 100%)" }], { duration: 750, easing: "cubic-bezier(.7,0,.25,1)", fill: "forwards" });
+  curtain.style.borderRadius = "50% 50% 0 0 / 14vh 14vh 0 0";
+  curtain.animate([{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], { duration: 750, easing: "cubic-bezier(.7,0,.25,1)", fill: "forwards" }).onfinish = () => { curtain.style.borderRadius = "0"; };
   setTimeout(() => { location.href = a.href; }, 900);
 });
 addEventListener("pageshow", (e) => { if (e.persisted) { root.classList.remove("leaving"); lift(); } });
 
-// the 3D scenes (and three.js) load only when their section is about to come into view
-[["show", "./show.js"], ["bau", "./villa.js"], ["mt", "./matcha.js"]].forEach(([id, src]) => {
+// the 3D scenes (and three.js) load only when their section is about to come into view,
+// and not before the page's own entry animations are done: building a scene blocks the main thread
+const after = (fn) => (document.readyState === "complete" ? setTimeout(fn, 1200) : addEventListener("load", () => setTimeout(fn, 1200)));
+after(() => [["show", "./show.js"], ["bau", "./villa.js"], ["mt", "./matcha.js"]].forEach(([id, src]) => {
   const el = document.getElementById(id);
   if (!el) return;
   const io3 = new IntersectionObserver((en) => { if (en[0].isIntersecting) { io3.disconnect(); import(src).catch((e) => console.warn(e)); } }, { rootMargin: "150% 0px" });
   io3.observe(el);
-});
+}));
 // long scroll animations can be skipped: jump straight to the finished state at their end
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-skip]");
@@ -68,8 +73,9 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reduced) {
   dot.className = "cur"; ring.className = "cur-r"; document.body.append(dot, ring);
   let x = -200, y = -200, rx = -200, ry = -200;
   addEventListener("pointermove", (e) => { x = e.clientX; y = e.clientY; dot.style.transform = `translate(${x}px,${y}px)`; ring.classList.toggle("big", !!e.target.closest("a,button,label")); });
-  const follow = () => { rx += (x - rx) * .16; ry += (y - ry) * .16; ring.style.transform = `translate(${rx}px,${ry}px)`; requestAnimationFrame(follow); };
-  follow();
+  let fr = 0;
+  const follow = () => { rx += (x - rx) * .16; ry += (y - ry) * .16; ring.style.transform = `translate(${rx}px,${ry}px)`; fr = Math.abs(x - rx) + Math.abs(y - ry) > .3 ? requestAnimationFrame(follow) : 0; };
+  addEventListener("pointermove", () => { if (!fr) fr = requestAnimationFrame(follow); });
 }
 
 // nav: solid after the top, hides going down, menu on small screens

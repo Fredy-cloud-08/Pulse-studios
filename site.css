@@ -977,3 +977,20 @@ a.c-chip:hover,.c-chip:focus-within{background:rgb(255 255 255/.08);box-shadow:0
 .cf-ok::after{content:"";position:absolute;left:27px;top:18px;width:16px;height:30px;border:solid #14151b;border-width:0 4px 4px 0;rotate:45deg}
 @keyframes cfpop{from{scale:.3;opacity:0}}
 .c-form button[disabled]{opacity:.6;cursor:wait}
+/* smooth on iPad: no live blur filters, reflections or glass on moving parts; soft glows are gradients instead */
+.curtain{clip-path:none;will-change:transform}
+.cv-b{filter:none;background:radial-gradient(closest-side,var(--c),transparent)!important;opacity:.9}
+.cv-b:nth-child(1){--c:#f5a184}.cv-b:nth-child(2){--c:#2d5fb0}.cv-b:nth-child(3){--c:#9b7fd1}
+@keyframes cvrise{from{transform:translateY(45%) rotateX(-70deg);opacity:0}}
+.glass span{filter:drop-shadow(0 20px 30px rgb(0 0 0/.3))}
+.blobs i{filter:none!important;background:radial-gradient(closest-side,var(--c),transparent)!important;will-change:transform}
+.blobs i:nth-child(1){--c:var(--blue)}.blobs i:nth-child(2){--c:var(--peach)}.blobs i:nth-child(3){--c:var(--lav)}
+.hx-c .hx-tilt>a{-webkit-box-reflect:none}
+.hx-c .hx-stage::before{filter:none;background:radial-gradient(closest-side at 30% 50%,rgb(141 185 240/.5),transparent),radial-gradient(closest-side at 70% 45%,rgb(245 161 132/.45),transparent),radial-gradient(closest-side at 50% 60%,rgb(230 207 159/.35),transparent);will-change:transform}
+.hx-c .hx-stage::after{filter:none}
+.sh-glow{filter:none}
+.hx-tag{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgb(14 18 36/.88)}
+.hx-spark{filter:none}
+.rot>span{filter:none!important;transition:transform .9s var(--ease),opacity .6s}
+.js .hx-tilt>a{filter:none;transition:opacity 1.2s var(--ease) var(--d),transform 1.6s var(--ease) var(--d)}
+.sh-card h3 .wd,.cs-screen img.up{filter:none!important}
