@@ -824,3 +824,29 @@ body{color:var(--fg)}
 .mtc .es-foot{background:#1f2a12;color:#eef5dc}
 .mtc .es-foot p{color:#bccaa0}
 @media(max-width:700px){.mtc .es-hero-txt{background:linear-gradient(180deg,rgb(243 245 236/.95) 65%,rgb(243 245 236/0))}}
+
+/* first visit of the home page: the glass PULSE waits for the first scroll */
+.cv-scroll{position:absolute;bottom:4vh;left:50%;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:rgb(255 255 255/.75);opacity:0;transition:opacity .8s 1.6s}
+.cv-scroll::after{content:"";width:1px;height:46px;background:linear-gradient(rgb(255 255 255/.9),transparent);animation:cvdrop 1.8s cubic-bezier(.6,0,.3,1) infinite;transform-origin:top}
+.curtain.hold .cv-scroll{opacity:1}
+.curtain.hold small{bottom:calc(4vh + 84px)}
+@keyframes cvdrop{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+/* hero stage v5: a calm, symmetric composition with jewel tones: emerald for the web, champagne for Instagram, plum for the reel */
+.hx-c .hx-stage{--gold:233 211 166;--emer:38 160 130;--plum:168 66 120;background:radial-gradient(28% 46% at 23% 58%,rgb(var(--emer)/.42),transparent 72%),radial-gradient(22% 40% at 50% 38%,rgb(var(--gold)/.3),transparent 72%),radial-gradient(24% 46% at 79% 52%,rgb(var(--plum)/.45),transparent 72%)}
+.hx-c .hx-stage::before{left:50%;top:46%;width:min(560px,52%);height:auto;aspect-ratio:1;border-radius:50%;background:none;filter:none;border:1px solid rgb(var(--gold)/.28);box-shadow:inset 0 0 80px rgb(var(--gold)/.08),0 0 0 28px rgb(var(--gold)/.03);translate:-50% -50%}
+.hx-c .hx-stage::after{background:linear-gradient(90deg,transparent,rgb(var(--gold)/.5),transparent)}
+.hx-c .hx-tilt>.hx-web{left:1%;top:17%;width:48%;border:1px solid rgb(var(--gold)/.35);box-shadow:0 0 0 1px rgb(0 0 0/.5),0 60px 120px -30px rgb(var(--emer)/.75),0 30px 60px rgb(0 0 0/.45)}
+.hx-c .hx-tilt>.hx-ig{width:26%;margin-left:-13%;box-shadow:0 0 0 5px #121218,0 0 0 6.5px rgb(var(--gold)/.75),0 0 0 12px rgb(var(--gold)/.06),0 60px 120px -20px rgb(var(--gold)/.45),0 40px 80px rgb(0 0 0/.5)}
+.hx-c .hx-tilt>.hx-phone{right:3%;top:8%;width:21%;box-shadow:0 0 0 5px #121218,0 0 0 6.5px rgb(232 180 160/.8),0 60px 120px -20px rgb(var(--plum)/.7),0 40px 80px rgb(0 0 0/.5)}
+.hx-c .hx-stage em{background:rgb(10 10 14/.72);border:1px solid rgb(var(--gold)/.35);color:rgb(var(--gold))}
+.hx-c .hx-stage em::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:7px;vertical-align:1px;background:rgb(var(--emer))}
+.hx-c .hx-phone em::before{background:rgb(var(--plum))}
+@media(max-width:1000px){.hx-c .hx-tilt>.hx-web{width:56%;top:20%;left:-2%}.hx-c .hx-tilt>.hx-ig{width:36%;margin-left:-18%}.hx-c .hx-tilt>.hx-phone{width:27%;right:0;top:14%}}
+@media(max-width:600px){.hx-c .hx-tilt>.hx-web{width:60%;left:-6%;top:26%}.hx-c .hx-tilt>.hx-ig{width:48%;margin-left:-24%}.hx-c .hx-tilt>.hx-phone{width:33%;right:-5%;top:22%}.hx-c .hx-stage::before{width:80%}}
+.hx-c .hx-tilt>.hx-ig{background:linear-gradient(145deg,#f4e6c4,#b8935a 30%,#3b2f1f 50%,#c9a46b 72%,#f7ead0)!important;box-shadow:0 0 0 1px rgb(255 240 210/.35),0 70px 140px -30px rgb(var(--gold)/.55),0 40px 80px rgb(0 0 0/.55),0 0 120px rgb(var(--gold)/.18)!important}
+.hx-c .hx-tilt>.hx-phone{padding:5px;background:linear-gradient(145deg,#f6d6c8,#b0607e 35%,#3a1426 52%,#c77d93 75%,#f9e1d6);box-shadow:0 0 0 1px rgb(255 220 210/.3),0 70px 140px -25px rgb(var(--plum)/.75),0 40px 80px rgb(0 0 0/.5)}
+.hx-c .hx-tilt>.hx-web .bw-bar{background:linear-gradient(90deg,#0f3d33,#17594a 60%,#1f6a57)}
+.hx-c .hx-stage{background:radial-gradient(28% 46% at 23% 58%,rgb(var(--emer)/.6),transparent 72%),radial-gradient(22% 40% at 50% 38%,rgb(var(--gold)/.38),transparent 72%),radial-gradient(24% 46% at 79% 52%,rgb(var(--plum)/.6),transparent 72%)}
+.build.mt{height:780vh}
+.build:not(.mt){height:760vh}

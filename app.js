@@ -16,10 +16,23 @@ const lift = () => {
   curtain.getAnimations().forEach((a) => a.cancel());
   curtain.animate([{ clipPath: "ellipse(150% 150% at 50% 0%)" }, { clipPath: "ellipse(150% 0% at 50% 0%)" }], { duration: 1100, easing: "cubic-bezier(.75,0,.2,1)", fill: "forwards" });
 };
+// the very first visit of the home page: PULSE in glass stays until the visitor scrolls
+let fromSite = false; try { fromSite = new URL(document.referrer).origin === location.origin; } catch {}
+const hold = !!(curtain && $("#hx") && !reduced && !fromSite && !sessionStorage.getItem("pulse-intro"));
+const waitForScroll = () => new Promise((go) => {
+  try { sessionStorage.setItem("pulse-intro", "1"); } catch {}
+  curtain.classList.add("hold"); curtain.insertAdjacentHTML("beforeend", '<b class="cv-scroll">Scrollen</b>');
+  const evs = ["wheel", "touchmove", "keydown", "pointerdown", "scroll"];
+  const done = (e) => { if (e.type === "keydown" && !/Arrow|Page|Space|Enter|End|Home|^ $/.test(e.key + e.code)) return;
+    if (e.cancelable && e.type !== "pointerdown" && e.type !== "scroll") e.preventDefault(); // the first scroll only lifts the curtain
+    evs.forEach((t) => removeEventListener(t, done)); curtain.classList.remove("hold"); go(); };
+  evs.forEach((t) => addEventListener(t, done, { passive: false }));
+});
 Promise.race([fonts, new Promise((r) => setTimeout(r, 1500))]).then(() => {
   root.classList.add("ready");
-  setTimeout(lift, reduced ? 0 : 380);
-  setTimeout(() => $$(".mask,.rv,.reveal").forEach((el) => io.observe(el)), reduced ? 0 : 650);
+  const reveal = () => setTimeout(() => $$(".mask,.rv,.reveal").forEach((el) => io.observe(el)), reduced ? 0 : 270);
+  if (hold) { waitForScroll().then(() => { lift(); reveal(); }); return; }
+  setTimeout(() => { lift(); reveal(); }, reduced ? 0 : 380);
 });
 // leaving: the curtain rises from below, the glass letters come up, then the next page lifts it
 document.addEventListener("click", (e) => {

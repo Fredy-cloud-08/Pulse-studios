@@ -139,63 +139,32 @@ function run() {
     [-3.9, 1.8, -.5, .38, 0x2d5fb0, 1, 1], [3.6, 2, -1.8, .26, 0xe9e8f8, 1, 1], [-4.5, -1.6, -1, .22, 0x8db9f0, 0, 1], [3.2, -2, 1, .3, 0x14151b, 1, 1], [.4, -2.6, -2.5, .18, 0xffffff, 0, 1] ];
   const drops = DROPS.map(([x, y, z, s, c, t, ch], i) => { const m = new THREE.Mesh(t ? dropG : ballG, paint(c)); m.userData = { x, y, z, s, ch, ph: i * 1.7 }; scene.add(m); return m; });
 
-  // ---------- the pulse cut: we dive into the laptop screen, a heartbeat runs across it and turns
-  // the website into the reel, then we pull back out of the phone that is now playing it ----------
+  // ---------- the hand-over: the website peels off the laptop as a sheet of glass, turns over in the air
+  // (its back is the reel), changes shape from landscape to portrait and lands in the phone ----------
   const lite = matchMedia("(pointer: coarse), (max-width: 760px)").matches;
   const SW = LW - .2, SH = SW / 1.6, PSW = PW - .13, PSH = PH - .13;
-  const CU = { siteTex: { value: site }, reelTex: { value: poster }, siteM: { value: new THREE.Vector4() }, reelM: { value: new THREE.Vector4() }, uT: { value: 0 }, uA: { value: 0 }, uTime: { value: 0 }, uAsp: { value: 1 }, saA: { value: 1.6 }, saB: { value: .5 } };
-  const cut = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: CU, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
-    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
-    fragmentShader: `
-      uniform sampler2D siteTex, reelTex; uniform vec4 siteM, reelM; uniform float uT, uA, uTime, uAsp, saA, saB; varying vec2 vUv;
-      // one heartbeat: P wave, the sharp QRS spike, T wave
-      float ecg(float x){ return .07*exp(-pow((x-.28)/.035,2.)) - .14*exp(-pow((x-.45)/.009,2.)) + exp(-pow((x-.5)/.013,2.)) - .3*exp(-pow((x-.545)/.011,2.)) + .16*exp(-pow((x-.72)/.05,2.)); }
-      float line(vec2 uv){ float k = uv.x * 1.25 + .375; float b = fract(k); return .5 + ecg(b) * .3 * (abs(floor(k) - 1.) < .5 ? 1. : .45); }
-      vec3 tap(sampler2D t, vec4 m, vec2 uv){ return texture2D(t, clamp(uv, 0., 1.) * m.xy + m.zw).rgb; }
-      // the screen sits whole in the middle (aspect sa); around it a blurred, darker copy fills the frame, like a feed on a big screen
-      vec3 img(sampler2D t, vec4 m, vec2 uv, float sa){
-        vec2 k = vec2(min(1., sa / uAsp), min(1., uAsp / sa)), s = (uv - .5) / k + .5;
-        if (s.x >= 0. && s.x <= 1. && s.y >= 0. && s.y <= 1.) return tap(t, m, s);
-        vec2 c = (uv - .5) * vec2(min(1., uAsp / sa), min(1., sa / uAsp)) * .85 + .5; vec3 b = vec3(0.);
-        for (int i = 0; i < 16; i++) { vec2 o = vec2(float(i % 4) - 1.5, float(i / 4) - 1.5) * .035; b += tap(t, m, c + o); }
-        return b / 16. * .32;
-      }
+  const KU = { front: { value: site }, back: { value: poster }, fM: { value: new THREE.Vector4(1, 1, 0, 0) }, bM: { value: new THREE.Vector4(1, 1, 0, 0) }, fA: { value: 1.6 }, bA: { value: 540 / 1110 },
+    size: { value: new THREE.Vector2(SW, SH) }, rad: { value: .03 }, bend: { value: 0 }, shine: { value: -1 } };
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 40, 24), new THREE.ShaderMaterial({ uniforms: KU, side: THREE.DoubleSide, toneMapped: false,
+    vertexShader: `uniform vec2 size; uniform float bend; varying vec2 vUv;
+      void main(){ vUv = uv; vec3 p = vec3(position.xy * size, 0.);
+        p.z = sin(uv.x * 3.14159) * bend * size.x * .35 - sin(uv.y * 3.14159) * bend * size.y * .12; // it flexes a little in flight
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`,
+    fragmentShader: `uniform sampler2D front, back; uniform vec4 fM, bM; uniform float fA, bA, rad, shine; uniform vec2 size; varying vec2 vUv;
+      vec2 cover(vec2 uv, float ta){ float ca = size.x / size.y; vec2 k = ca > ta ? vec2(1., ta / ca) : vec2(ca / ta, 1.); return (uv - .5) * k + .5; }
       void main(){
-        float f = mix(-.08, 1.08, uT), dx = vUv.x - f;
-        // the frame beats once when the spike passes the middle
-        float beat = exp(-pow((f - .5) / .05, 2.));
-        vec2 uv = (vUv - .5) * (1. - .06 * beat) + .5;
-        // a shock wave rides on the front and bends the picture
-        float shock = exp(-dx * dx * 90.);
-        uv.x -= .035 * shock * sign(dx);
-        uv.y += .012 * shock * sin(vUv.y * 40. + uTime * 8.);
-        float ca = .006 * shock + .004 * beat;
-        vec3 A = vec3(img(siteTex, siteM, uv + vec2(ca, 0.), saA).r, img(siteTex, siteM, uv, saA).g, img(siteTex, siteM, uv - vec2(ca, 0.), saA).b);
-        vec3 B = vec3(img(reelTex, reelM, uv + vec2(ca, 0.), saB).r, img(reelTex, reelM, uv, saB).g, img(reelTex, reelM, uv - vec2(ca, 0.), saB).b);
-        float edge = smoothstep(.012, -.012, dx + .03 * sin(vUv.y * 9. + uTime * 3.));
-        vec3 c = mix(A, B, edge);
-        // the heartbeat line, drawn up to the front, glowing in our colours
-        float ly = line(vUv), h = .002, dl = (line(vUv + vec2(h, 0.)) - line(vUv - vec2(h, 0.))) / (2. * h);
-        float d = abs(vUv.y - ly) / sqrt(1. + dl * dl / (uAsp * uAsp)) * 900.;
-        float drawn = smoothstep(.0, .02, -dx) * smoothstep(-.55, -.2, dx) + exp(-dx * dx * 4000.);
-        vec3 glow = mix(vec3(.18, .37, .85), vec3(1., .5, .37), smoothstep(.2, .8, vUv.x));
-        c += (vec3(1.) * smoothstep(4., 1., d) + glow * 2. * exp(-d * .09)) * drawn;
-        c += glow * shock * .3 + vec3(1.) * beat * .12;
-        gl_FragColor = vec4(c, uA);
+        vec2 q = abs(vUv - .5) * size - (size * .5 - rad); if (length(max(q, 0.)) > rad) discard;
+        vec3 c;
+        if (gl_FrontFacing) c = texture2D(front, cover(vUv, fA) * fM.xy + fM.zw).rgb;
+        else c = texture2D(back, cover(vec2(1. - vUv.x, vUv.y), bA) * bM.xy + bM.zw).rgb;
+        float band = exp(-pow((vUv.x + vUv.y * .5 - shine) * 7., 2.)); // a streak of light runs over the glass
+        c += band * .35;
+        gl_FragColor = vec4(c, 1.);
         #include <colorspace_fragment>
       }` }));
-  cut.frustumCulled = false; cut.renderOrder = 999; cut.visible = false; scene.add(cut);
-  // the camera pose that fills the viewport with a screen
-  const helper = new THREE.PerspectiveCamera(), wp = new THREE.Vector3(), wq = new THREE.Quaternion(), ws = new THREE.Vector3();
-  const fillPose = (screen, w, h) => {
-    screen.updateWorldMatrix(true, false); screen.matrixWorld.decompose(wp, wq, ws);
-    const a = W / H, tn = Math.tan(cam.fov * Math.PI / 360), d = Math.max(h * ws.y, w * ws.x / a) / (2 * tn);
-    helper.position.copy(wp).add(new THREE.Vector3(0, 0, 1).applyQuaternion(wq).multiplyScalar(d));
-    helper.up.set(0, 1, 0).applyQuaternion(wq); helper.lookAt(wp); return helper;
-  };
-  // texture window (repeat, offset) of each screen; the screen is shown whole in the middle of the viewport
-  const crop = (v4, rx, ox, ry, oy) => v4.set(rx, ry, ox, oy);
-  const camN = new THREE.Vector3(), camQ = new THREE.Quaternion();
+  card.frustumCulled = false; card.visible = false; scene.add(card);
+  const pa = new THREE.Vector3(), qa = new THREE.Quaternion(), pb = new THREE.Vector3(), qb = new THREE.Quaternion(), sc = new THREE.Vector3(), flipY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+  const nrm = new THREE.Vector3(), pF = new THREE.Vector3(), qF = new THREE.Quaternion(), qT = new THREE.Quaternion(), qFB = new THREE.Quaternion(), yAx = new THREE.Vector3(0, 1, 0);
 
   // a quiet moment of light when a step is done: the ring pings, a flash, a light sweeps over the devices
   let sweepT = -9;
@@ -205,7 +174,7 @@ function run() {
     const v = at.clone().project(cam); flash.style.setProperty("--fx", ((v.x + 1) * 50).toFixed(1) + "%");
     flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
   };
-  const MILES = [.5, .63, .965]; let passed = 0, lastQ = 0, vel = 0;
+  const MILES = [.385, .585, .965]; let passed = 0, lastQ = 0, vel = 0;
 
   // ---------- frame ----------
   let W = 0, H = 0, narrow = false;
@@ -220,7 +189,7 @@ function run() {
     vel = lerp(vel, (q - lastQ) / Math.max(dt, .001), .2);
     // fire a burst each time a milestone is crossed going down; reset going up
     const now_ = MILES.filter((m) => q >= m).length;
-    if (now_ > passed && !reduced && t > .5) milestone(now_ === 1 ? cam.localToWorld(new THREE.Vector3(0, 0, -5)) : (now_ === 2 ? phone.position : new THREE.Vector3(.6, 0, .5)).clone());
+    if (now_ > passed && !reduced && t > .5) milestone((now_ === 1 ? laptop.position : now_ === 2 ? phone.position : new THREE.Vector3(.6, 0, .5)).clone());
     passed = now_; lastQ = q;
     mx += (tmx - mx) * (1 - Math.exp(-dt * 4)); my += (tmy - my) * (1 - Math.exp(-dt * 4));
     hud.style.setProperty("--k", q.toFixed(4)); pct.textContent = Math.round(q * 100);
@@ -234,7 +203,7 @@ function run() {
     cam.position.set(0, .35, narrow ? lerp(15, 14.5, fin) : lerp(13, 12.5, fin) / Math.max(.7, aspectK)); cam.lookAt(0, lerp(narrow ? .6 : .1, narrow ? .3 : -.45, fin), 0);
 
     // laptop: opens, turns once (its back shows our logo), leaves left, comes back for the finale
-    const open = seg(q, 0, .13), spin = seg(q, .14, .36), dive = reduced ? 0 : seg(q, .365, .435), wipe = clamp((q - .445) / .085, 0, 1), pull = reduced ? 1 : seg(q, .53, .62), out = q > .49 ? 1 : 0;
+    const open = seg(q, 0, .13), spin = seg(q, .14, .35), peel = seg(q, .36, .41), fly = clamp((q - .385) / .2, 0, 1), out = seg(q, .42, .52);
     lid.rotation.x = Math.PI / 2 - lerp(0, 1.95, open);
     site.offset.y = (1 - 1 / pages.length) * (1 - seg(q, .16, .4));
     const ls = narrow ? .62 : 1, side = narrow ? 0 : lerp(0, -1.25, seg(q, .1, .2));
@@ -245,36 +214,46 @@ function run() {
     laptop.rotation.y += mx * .35; laptop.rotation.x += my * .18;
 
     // phone: flies in from the right, turns once (cameras and logo on the back), stands in front at the end
-    const inn = q > .49 ? 1 : 0, turn = seg(q, .63, .84);
+    const inn = seg(q, .44, .56), turn = seg(q, .63, .84);
     const pS = (narrow ? 1.15 : 1.35) * lerp(1, .8, fin), pside = narrow ? 0 : 1.35;
     phone.scale.setScalar(Math.max(.001, pS * (fin > 0 ? 1 : inn)));
     phone.position.set(lerp(pside, narrow ? .75 : 1.75, fin), lerp((narrow ? 1.1 : 0) + Math.sin(t * 1.3 + 1) * .07 * bob, narrow ? .45 : -.2, fin), lerp(0, narrow ? 1 : 1.3, fin));
-    phone.rotation.set(lerp(.12, .05, fin), lerp(lerp(-.25, -.45, pull) + turn * Math.PI * 2, -.32, fin), lerp(-.12 + .05 * Math.sin(t * .9) * bob, -.04, fin));
+    phone.rotation.set(lerp(.12, .05, fin), lerp(lerp(-1.6, -.3, inn) + turn * Math.PI * 2, -.32, fin), lerp(-.12 + .05 * Math.sin(t * .9) * bob, -.04, fin));
     phone.visible = inn > .001;
     phone.rotation.y += mx * .45; phone.rotation.x += my * .2;
-    const vidOn = phone.visible || q > .42;
+    const vidOn = phone.visible || q > .38;
     phoneScreen.material.map = reelReady ? reel : poster;
     fitScreen(reel, 540 / 716); fitScreen(poster, 540 / 1110);
     if (vidOn && vid.paused) { vid.preload = "auto"; vid.play().catch(() => {}); } else if (!vidOn && !vid.paused) vid.pause();
 
     // drops: drift with the scroll, wobble a little, belong to one chapter each
-    const c1 = 1 - seg(q, .36, .43), c2 = seg(q, .56, .64);
+    const c1 = 1 - seg(q, .38, .46), c2 = seg(q, .5, .6);
     drops.forEach((d) => { const u = d.userData, k = (u.ch ? c2 : c1) * (narrow ? .6 : 1) + fin * .0;
       const st = 1 + Math.min(.7, Math.abs(vel) * 4) * bob; // drops stretch when the page moves fast
       d.visible = k > .01; d.scale.set(u.s * k / Math.sqrt(st), u.s * k * st, u.s * k / Math.sqrt(st));
       d.position.set(u.x * (narrow ? .55 : 1) + mx * (u.z + 3) * .3, u.y + (q - .5) * (u.z + 4) * 1.2 + Math.sin(t * .8 + u.ph) * .12 * bob - my * (u.z + 3) * .2, u.z);
       d.rotation.set(Math.sin(t * .5 + u.ph) * .25 * bob, t * .3 * bob + u.ph, .2 * Math.sin(u.ph)); });
 
-    // the pulse cut: fly into the laptop screen, beat over to the reel, pull back out of the phone
-    camN.copy(cam.position); camQ.copy(cam.quaternion);
-    if (dive > 0 && q < .49) { const h = fillPose(lidScreen, SW, SH); cam.position.lerpVectors(camN, h.position, dive); cam.quaternion.slerpQuaternions(camQ, h.quaternion, dive); }
-    if (q >= .49 && pull < 1) { const h = fillPose(phoneScreen, PSW, PSH); const e = 1 - pull; cam.position.lerpVectors(camN, h.position, e); cam.quaternion.slerpQuaternions(camQ, h.quaternion, e); }
-    const ca = reduced ? 0 : Math.min(seg(q, .425, .445), 1 - seg(q, .53, .55));
-    cut.visible = ca > 0;
-    if (cut.visible) {
-      const rt = reelReady ? reel : poster;
-      crop(CU.siteM.value, 1, 0, site.repeat.y, site.offset.y); crop(CU.reelM.value, rt.repeat.x, rt.offset.x, 1, 0); CU.saA.value = SW / SH; CU.saB.value = PSW / PSH;
-      CU.reelTex.value = rt; CU.uT.value = wipe; CU.uA.value = ca; CU.uTime.value = t; CU.uAsp.value = W / H;
+    // the hand-over: from the laptop screen's pose to the phone screen's pose (turned over), on an arc toward us
+    const flying = !reduced && peel > 0 && fly < 1;
+    lidScreen.material.color.setScalar(reduced || fin > 0 || q < .36 ? 1 : .03);
+    phoneScreen.material.color.setScalar(reduced || fin > 0 || fly >= 1 ? 1 : .03);
+    card.visible = flying;
+    if (flying) {
+      laptop.updateMatrixWorld(true); phone.updateMatrixWorld(true);
+      lidScreen.matrixWorld.decompose(pa, qa, sc); const wa = SW * ls, ha = SH * ls; // full size, even while the laptop shrinks away
+      phoneScreen.matrixWorld.decompose(pb, qb, sc); const wb = PSW * pS, hb = PSH * pS; qb.multiply(flipY);
+      nrm.set(0, 0, 1).applyQuaternion(qa); pa.addScaledVector(nrm, .004 + peel * .5);
+      // three moves: up to the camera (website big and flat), a turn over (it becomes the reel), down into the phone
+      const s1 = ss01(fly / .34), s2 = ss01((fly - .34) / .3), s3 = ss01((fly - .64) / .36);
+      pF.set(0, 0, -(narrow ? 11 : 7.2)).applyQuaternion(cam.quaternion).add(cam.position); qF.copy(cam.quaternion);
+      qT.setFromAxisAngle(yAx, Math.PI * s2); qFB.copy(qF).multiply(qT);
+      if (fly < .64) { card.position.lerpVectors(pa, pF, s1); card.quaternion.slerpQuaternions(qa, qF, s1).multiply(qT); }
+      else { card.position.lerpVectors(pF, pb, s3); card.position.z += Math.sin(s3 * Math.PI) * .6; card.quaternion.slerpQuaternions(qFB, qb, s3); }
+      KU.size.value.set(lerp(wa, wb, s2), lerp(ha, hb, s2));
+      KU.rad.value = lerp(.03 * ls, .11 * pS, s2); KU.bend.value = Math.sin(s2 * Math.PI) * .3 + Math.sin(s1 * Math.PI) * .08; KU.shine.value = lerp(-.6, 2.2, ss01((fly - .1) / .5));
+      const rt = reelReady ? reel : poster; KU.back.value = rt; KU.bA.value = reelReady ? 540 / 716 : 540 / 1110;
+      KU.fM.value.set(1, site.repeat.y, 0, site.offset.y);
     }
     const sw = clamp((t - sweepT) / 1.1, 0, 1); sweep.intensity = sw > 0 && sw < 1 ? Math.sin(sw * Math.PI) * 4 : 0; sweep.position.set(lerp(-10, 10, sw), 4, 6);
     R.render(scene, cam);

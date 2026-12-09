@@ -1,7 +1,8 @@
-/* Webdesign page, second example: an iced matcha latte is made while you scroll, like a 3D product ad.
-   Ice cubes drop into a clear cup, a ribbon of milk swirls around it and pours in, then a ribbon of
-   matcha, the two marble into each other, cold foam rises, matcha powder bursts, the lid snaps on and
-   ice and tea leaves keep floating around the cup. Then the live picture shrinks into the hero of an
+/* Webdesign page, second example: an iced strawberry matcha latte is made while you scroll, like a 3D
+   product ad. Ice cubes drop into a clear cup, a ribbon of strawberry purée swirls in, then a splashing
+   ribbon of milk, then matcha; the layers marble into each other, cold foam rises, matcha powder bursts,
+   coconut flakes and strawberry bits rain onto the foam, the lid snaps on, and strawberries, coconut
+   halves, flakes, ice and tea leaves keep floating around the cup. Then the live picture shrinks into the hero of an
    example website (same hand-over as the villa). Everything is a function of scroll progress p;
    only the gentle floating and the liquid's wobble run on the clock. */
 import * as THREE from "./vendor/three.module.min.js";
@@ -89,9 +90,9 @@ const glassPair = (geo, parent, order = 3) => { const a = new THREE.Mesh(geo, gl
 // printed logo of the example brand on the front of the cup
 const printTex = canvasTex(1024, 512, (g, w, h) => {
   g.fillStyle = "#fff"; g.textAlign = "center";
-  g.font = "800 230px 'Unbounded', 'Arial Black', system-ui, sans-serif"; g.fillText("MOSS", w / 2, 300);
-  g.font = "600 46px system-ui, sans-serif"; g.letterSpacing = "16px"; g.fillText("MATCHA BAR · ICED", w / 2, 390);
-  g.beginPath(); g.arc(w / 2, 440, 9, 0, 7); g.fill();
+  g.font = "800 150px 'Unbounded', 'Arial Black', system-ui, sans-serif"; g.fillText("YOUR", w / 2, 200); g.fillText("BRAND", w / 2, 345);
+  g.font = "600 40px system-ui, sans-serif"; g.letterSpacing = "14px"; g.fillText("STRAWBERRY MATCHA", w / 2, 425);
+  g.beginPath(); g.arc(w / 2, 470, 8, 0, 7); g.fill();
 });
 {
   const y0 = 1.05, y1 = 2.35, th = 1.5;
@@ -100,18 +101,20 @@ const printTex = canvasTex(1024, 512, (g, w, h) => {
 }
 
 /* ---------- the drink ---------- */
-const MILK = new THREE.Color(0xf3efe4), GREEN = new THREE.Color(0x4f6e17), FOAM = new THREE.Color(0xf2eee0), POWDER = new THREE.Color(0x7d9c2c);
+const MILK = new THREE.Color(0xf3efe4), GREEN = new THREE.Color(0x4f6e17), BERRY = new THREE.Color(0xb3112e), FOAM = new THREE.Color(0xf2eee0), POWDER = new THREE.Color(0x7d9c2c);
 const clipPlane = new THREE.Plane(), localClip = new THREE.Plane(V(0, -1, 0), 0);
-const liqU = { uSplit: { value: 0 }, uSoft: { value: .05 }, uAmt: { value: 0 }, uTime: { value: 0 }, uMilk: { value: MILK }, uGreen: { value: GREEN } };
+const liqU = { uSplit: { value: 0 }, uSoft: { value: .05 }, uAmt: { value: 0 }, uTime: { value: 0 }, uMilk: { value: MILK }, uGreen: { value: GREEN }, uBerry: { value: BERRY }, uRed: { value: .62 }, uRSoft: { value: .04 }, uRAmt: { value: 0 } };
 const MARBLE = /* glsl */`
   float n = sin(vAng * 3.0 + vLY * 3.5 + uTime * .25) * .5 + sin(vAng * 7.0 - vLY * 8.0 - uTime * .18) * .28 + sin(vAng * 15.0 + vLY * 2.0) * .12;
   float gm = smoothstep(uSplit - uSoft, uSplit + uSoft, vLY + n * uSoft * 1.6) * uAmt;
-  diffuseColor.rgb = mix(uMilk, uGreen, gm) * (.86 + .14 * smoothstep(0.0, 1.2, vLY));`;
+  float n2 = sin(vAng * 5.0 - vLY * 6.0 + uTime * .2) * .5 + sin(vAng * 11.0 + vLY * 3.0) * .3;
+  float rm = (1.0 - smoothstep(uRed - uRSoft, uRed + uRSoft, vLY + n2 * uRSoft * 1.5)) * uRAmt;
+  diffuseColor.rgb = mix(mix(uMilk, uGreen, gm), uBerry, rm) * (.86 + .14 * smoothstep(0.0, 1.2, vLY));`;
 const liquidMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .32, clearcoat: .4, sheen: .3, sheenColor: new THREE.Color(0xffffff), clippingPlanes: [clipPlane] });
 liquidMat.onBeforeCompile = (s) => {
   Object.assign(s.uniforms, liqU);
   s.vertexShader = "varying float vLY; varying float vAng;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vLY = position.y; vAng = atan(position.z, position.x);");
-  s.fragmentShader = "varying float vLY; varying float vAng; uniform float uSplit, uSoft, uAmt, uTime; uniform vec3 uMilk, uGreen;\n" + s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + MARBLE);
+  s.fragmentShader = "varying float vLY; varying float vAng; uniform float uSplit, uSoft, uAmt, uTime, uRed, uRSoft, uRAmt; uniform vec3 uMilk, uGreen, uBerry;\n" + s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + MARBLE);
 };
 const liquid = new THREE.Mesh(new THREE.CylinderGeometry(rIn(CH), rIn(.07), CH - .07, 72, 1, true).translate(0, (CH + .07) / 2, 0), liquidMat); cup.add(liquid);
 const surfMat = new THREE.MeshPhysicalMaterial({ color: MILK, roughness: .18, clearcoat: .8, normalMap: frostN, normalScale: new THREE.Vector2(.15, .15) });
@@ -126,7 +129,8 @@ foamMat.onBeforeCompile = (s) => {
   s.fragmentShader = "varying vec3 vFP; uniform float uDust; uniform vec3 uPow;\n" + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
     float speck = fract(sin(dot(floor(vFP.xz * 90.0), vec2(12.9898, 78.233))) * 43758.5453);
     float cover = smoothstep(.35, .9, vFP.y) * uDust * (.55 + .45 * speck);
-    diffuseColor.rgb = mix(diffuseColor.rgb, uPow * (.8 + .4 * speck), cover);`);
+    diffuseColor.rgb = mix(diffuseColor.rgb, uPow * (.8 + .4 * speck), cover * step(.12, speck));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .05, .12), cover * step(speck, .05));`);
 };
 const foam = new THREE.Mesh(new THREE.LatheGeometry([[1, 0], [1, .35], [.96, .62], [.84, .82], [.62, .95], [.32, 1], [0, 1.01]].map(([x, y]) => new THREE.Vector2(x, y)), 72), foamMat); cup.add(foam);
 
@@ -150,7 +154,7 @@ const inside = [];
   layers.forEach(([y, n, a0], L) => { for (let i = 0; i < n; i++) {
     const a = a0 + i / n * Math.PI * 2 + rnd(-.2, .2), r = n === 4 ? .44 : n === 2 ? .32 : .4, s = rnd(.5, .58);
     const m = new THREE.Mesh(ICE, iceMat); m.scale.setScalar(s); cup.add(m);
-    inside.push({ m, home: V(Math.cos(a) * r, y, Math.sin(a) * r), rot: new THREE.Euler(rnd(-.4, .4), rnd(0, 3), rnd(-.4, .4)), spin: V(rnd(-4, 4), rnd(-4, 4), rnd(-4, 4)), t0: .045 + (inside.length) * .0105 });
+    inside.push({ m, home: V(Math.cos(a) * r, y, Math.sin(a) * r), rot: new THREE.Euler(rnd(-.4, .4), rnd(0, 3), rnd(-.4, .4)), spin: V(rnd(-4, 4), rnd(-4, 4), rnd(-4, 4)), t0: .03 + (inside.length) * .0075 });
   } });
 }
 
@@ -200,19 +204,25 @@ const spiralPath = (a0, turns, r0, y0, dir) => (u) => {
   return V(P.x * (1 - e), CH + .55 + Math.sin(k * Math.PI) * .45 - e * 1.5, P.z * (1 - e));
 };
 const ribbons = [
-  { path: spiralPath(-2.4, 1.25, 3.6, -.9, 1), color: MILK, rough: .22, a: .17, b: .37 },
-  { path: spiralPath(.6, 1.1, 3.4, -.5, -1), color: new THREE.Color(0x87a33c), rough: .26, a: .37, b: .56 },
+  { path: spiralPath(2.2, 1.05, 3.3, -.3, 1), color: new THREE.Color(0xc0142f), rough: .12, a: .13, b: .27, nd: 40, spray: 1 },
+  { path: spiralPath(-2.4, 1.3, 3.6, -.9, 1), color: MILK, rough: .2, a: .27, b: .43, nd: 110, spray: 1.7 },
+  { path: spiralPath(.6, 1.15, 3.4, -.5, -1), color: new THREE.Color(0x87a33c), rough: .24, a: .43, b: .58, nd: 60, spray: 1.2 },
 ].map((r) => {
   const mat = new THREE.MeshPhysicalMaterial({ color: r.color, roughness: r.rough, clearcoat: .9, clearcoatRoughness: .12, sheen: .4, sheenColor: new THREE.Color(0xffffff), side: THREE.DoubleSide });
   const u = ribbonU(mat);
   const mesh = new THREE.Mesh(ribbonGeo(r.path, lite ? 260 : 420, lite ? 10 : 16, (t) => .27 + .16 * Math.sin(t * 9.4 + 1) ** 2 + .07 * Math.sin(t * 23), (t) => .095 + .035 * Math.sin(t * 17)), mat);
   mesh.frustumCulled = false; cup.add(mesh);
   // droplets thrown off the ribbon as its head passes
-  const n = lite ? 28 : 54, drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshPhysicalMaterial({ color: r.color, roughness: r.rough, clearcoat: 1 }), n);
+  const n = lite ? r.nd >> 1 : r.nd, drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshPhysicalMaterial({ color: r.color, roughness: r.rough, clearcoat: 1 }), n);
   drops.frustumCulled = false; cup.add(drops);
-  const d = Array.from({ length: n }, () => ({ u: rnd(.05, .82), dir: V(rnd(-1, 1), rnd(-.2, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(.4, 1.2)), s: rnd(.025, .075) }));
+  const d = Array.from({ length: n }, () => ({ u: rnd(.05, .82), dir: V(rnd(-1, 1), rnd(-.2, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(.4, 1.2) * r.spray), s: rnd(.02, .075) }));
   return { ...r, mesh, u, drops, d };
 });
+
+// the splash crown where a ribbon hits the drink
+const SPL = lite ? 26 : 48, splash = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .15, clearcoat: 1 }), SPL);
+splash.frustumCulled = false; cup.add(splash);
+const spl = Array.from({ length: SPL }, () => ({ ph: rand(), a: rand() * Math.PI * 2, v: rnd(.5, 1.2), s: rnd(.025, .06) }));
 
 /* ---------- powder, leaves, floating ice ---------- */
 const POW_N = lite ? 900 : 2400;
@@ -257,14 +267,56 @@ const leafTex = canvasTex(256, 512, (g, w, h) => {
 });
 const leafMat = new THREE.MeshPhysicalMaterial({ map: leafTex, roughness: .42, clearcoat: .5, clearcoatRoughness: .3, sheen: .3, side: THREE.DoubleSide });
 const LEAF = leafGeo();
+// strawberry: a rounded cone with seeds, a glossy skin and a green calyx
+const berryTex = canvasTex(512, 256, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#7d0a1c"); gr.addColorStop(.35, "#c8142f"); gr.addColorStop(1, "#e2364a"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let y = 14; y < h - 6; y += 15) for (let x = (y / 15 % 2) * 11; x < w; x += 22) { g.fillStyle = "rgba(120,10,25,.55)"; g.beginPath(); g.ellipse(x, y, 5, 6, 0, 0, 7); g.fill(); g.fillStyle = "#f2d36b"; g.beginPath(); g.ellipse(x, y, 2, 3, 0, 0, 7); g.fill(); }
+});
+const berryGeo = (() => { const g = new THREE.SphereGeometry(1, 40, 28), a = g.attributes.position;
+  for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i), t = (1 - y) / 2, k = (1 - .55 * Math.pow(t, 1.4)) * (1 - .1 * Math.max(0, y) ** 6); a.setXYZ(i, x * k, y * 1.18, z * k); }
+  g.computeVertexNormals(); return g; })();
+const berryMat = new THREE.MeshPhysicalMaterial({ map: berryTex, bumpMap: berryTex, bumpScale: 2, roughness: .28, clearcoat: 1, clearcoatRoughness: .15, sheen: .3 });
+const calyxMat = new THREE.MeshPhysicalMaterial({ color: 0x2f6a1c, roughness: .5, side: THREE.DoubleSide });
+function strawberry() {
+  const g = new THREE.Group(); g.add(new THREE.Mesh(berryGeo, berryMat));
+  for (let i = 0; i < 6; i++) { const l = new THREE.Mesh(LEAF, calyxMat); l.scale.set(.32, .3, .32); l.position.y = 1.12; l.rotation.set(0, i / 6 * Math.PI * 2, 0); l.rotateX(-1.25); l.translateY(.3); g.add(l); }
+  const st = new THREE.Mesh(new THREE.CylinderGeometry(.04, .06, .35, 8), calyxMat); st.position.y = 1.3; g.add(st);
+  return g;
+}
+// an opened coconut: fibrous brown shell, white flesh inside
+const shellTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#5a3a22"; g.fillRect(0, 0, w, h); for (let i = 0; i < 1400; i++) { g.strokeStyle = `rgba(${rand() < .5 ? "40,24,12" : "140,100,64"},.5)`; g.lineWidth = rnd(.5, 2); const x = rand() * w, y = rand() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-6, 6), y + rnd(8, 26)); g.stroke(); } });
+const shellMat = new THREE.MeshPhysicalMaterial({ map: shellTex, bumpMap: shellTex, bumpScale: 3, roughness: .95 });
+const fleshMat = new THREE.MeshPhysicalMaterial({ color: 0xfbf8f0, roughness: .55, sheen: .4, side: THREE.BackSide });
+function coconut() {
+  const g = new THREE.Group(), half = (r, m) => { const x = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 20, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), m); g.add(x); return x; };
+  half(1, shellMat); half(.86, fleshMat);
+  const rimM = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 64).rotateX(-Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0xf1eadb, roughness: .7, side: THREE.DoubleSide })); g.add(rimM);
+  return g;
+}
+// a coconut flake: a thin curled chip, white with a brown edge
+const flakeGeo = (() => { const g = new THREE.PlaneGeometry(1, .28, 8, 2), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i); a.setZ(i, x * x * .5 + Math.sin(a.getY(i) * 6) * .02); } g.computeVertexNormals(); return g; })();
+const flakeMat = new THREE.MeshPhysicalMaterial({ color: 0xfaf6ec, roughness: .6, sheen: .4, side: THREE.DoubleSide });
+
 const flyers = new THREE.Group(); scene.add(flyers);
 const floaters = [];
-const nLeaf = lite ? 9 : 14, nIce = lite ? 6 : 9;
-for (let i = 0; i < nLeaf + nIce; i++) {
-  const isIce = i >= nLeaf, m = new THREE.Mesh(isIce ? ICE : LEAF, isIce ? iceMat : leafMat);
-  const s = isIce ? rnd(.42, .7) : rnd(.28, .42); m.scale.setScalar(s); flyers.add(m);
-  const a = i / (nLeaf + nIce) * Math.PI * 2 * 1.618 * 3;
-  floaters.push({ m, a, r: rnd(2.1, 3.4), y: rnd(-.6, CH + 1.2), sp: rnd(.08, .16) * (rand() < .5 ? -1 : 1), bob: rnd(0, 6), rot: V(rnd(0, 6), rnd(0, 6), rnd(0, 6)), spin: V(rnd(-.5, .5), rnd(-.5, .5), rnd(-.5, .5)), t0: .64 + rand() * .1 });
+// kind, count, size, orbit radius, when it flies in
+const KINDS = [["leaf", lite ? 7 : 11, [.28, .42], [2.1, 3.4], .67], ["ice", lite ? 5 : 7, [.42, .66], [2.2, 3.4], .67], ["berry", lite ? 4 : 6, [.26, .36], [2, 3.1], .14],
+  ["coco", 2, [.55, .62], [2.6, 3], .68], ["flake", lite ? 8 : 16, [.16, .26], [1.9, 3.6], .69]];
+KINDS.forEach(([kind, n, [s0, s1], [r0, r1], t0], K) => { for (let i = 0; i < n; i++) {
+  const m = kind === "leaf" ? new THREE.Mesh(LEAF, leafMat) : kind === "ice" ? new THREE.Mesh(ICE, iceMat) : kind === "berry" ? strawberry() : kind === "coco" ? coconut() : new THREE.Mesh(flakeGeo, flakeMat);
+  m.scale.setScalar(rnd(s0, s1)); flyers.add(m);
+  const a = (i + K * .37) / n * Math.PI * 2 + rnd(-.3, .3);
+  floaters.push({ m, kind, a, r: rnd(r0, r1), y: kind === "coco" ? (i ? CH + .9 : -.4) : rnd(-.6, CH + 1.2), sp: rnd(.06, .14) * (K % 2 ? -1 : 1), bob: rnd(0, 6),
+    rot: V(rnd(0, 6), rnd(0, 6), rnd(0, 6)), spin: kind === "coco" || kind === "berry" ? V(rnd(-.2, .2), rnd(-.4, .4), rnd(-.2, .2)) : V(rnd(-.6, .6), rnd(-.6, .6), rnd(-.6, .6)), t0: t0 + rand() * .07 });
+} });
+
+// toppings that rain onto the foam: coconut flakes and strawberry bits
+const TOP = lite ? 26 : 44, tops = [];
+for (let i = 0; i < TOP; i++) {
+  const berry = i % 3 === 0, m = berry ? new THREE.Mesh(new THREE.BoxGeometry(.12, .1, .12), berryMat) : new THREE.Mesh(flakeGeo, flakeMat);
+  if (!berry) m.scale.setScalar(rnd(.16, .24)); cup.add(m);
+  const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * .78;
+  tops.push({ m, a, r, t0: .67 + rand() * .07, rot: V(rnd(-.5, .5), rnd(0, 6), rnd(-.5, .5)), spin: V(rnd(-6, 6), rnd(-6, 6), rnd(-6, 6)) });
 }
 
 // the lid: a clear dome that snaps on at the end
@@ -277,13 +329,13 @@ const shadow = new THREE.Mesh(new THREE.PlaneGeometry(6, 6).rotateX(-Math.PI / 2
 shadow.position.y = -1.3; scene.add(shadow);
 
 /* ---------- state for progress p ---------- */
-const level = () => .07 + 1.3 * seg(.25, .37) + 1.28 * seg(.45, .56);
+const level = () => .07 + .55 * seg(.19, .27) + 1.05 * seg(.34, .43) + 1.0 * seg(.51, .58);
 const tmpE = new THREE.Euler(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
 function build() {
-  const t = time, L = level(), foamH = .4 * seg(.56, .64);
+  const t = time, L = level(), foamH = .4 * seg(.58, .65);
   // the cup turns slowly so the logo faces us at the end, and floats once it is done
   cup.rotation.set(.06 * seg(.1, .9), lerp(-1.6, .05, ss(p)), lerp(0, -.07, seg(.2, .9)));
-  cup.position.y = .08 * Math.sin(t * .9) * seg(.75, .95);
+  cup.position.y = .08 * Math.sin(t * .9) * seg(.78, .95);
   cup.updateMatrixWorld(true);
 
   inside.forEach((c, i) => {
@@ -314,23 +366,47 @@ function build() {
     r.drops.visible = any; r.drops.instanceMatrix.needsUpdate = true;
   });
 
-  // the drink: milk first, then matcha that sinks in and marbles
-  const greenIn = seg(.43, .5);
+  // splash crown while a ribbon is pouring into the cup
+  const pour = ribbons.find((r) => r.u.uHead.value >= 1 && r.u.uTail.value < 1);
+  splash.visible = !!pour && L > .15;
+  if (splash.visible) {
+    splash.material.color.copy(pour.color);
+    const M = new THREE.Matrix4(), dp = V(), sc = V(), rr = rIn(L) - .1;
+    spl.forEach((o, j) => {
+      const age = (t * 1.6 + o.ph) % 1, rad = Math.min(rr, .12 + age * .9 * o.v), y = L + .02 + age * 1.5 * o.v - age * age * 2.1 * o.v;
+      const s = y < L ? 0 : o.s * (1 - age * .7);
+      dp.set(Math.cos(o.a) * rad, y, Math.sin(o.a) * rad); sc.set(s, s * 1.5, s); M.compose(dp, q2.identity(), sc); splash.setMatrixAt(j, M);
+    });
+    splash.instanceMatrix.needsUpdate = true;
+  }
+
+  // the drink: strawberry at the bottom, milk on top of it, then matcha that sinks in and marbles
+  const greenIn = seg(.5, .56), milkIn = seg(.33, .36);
   liquid.visible = surface.visible = L > .1;
   localClip.constant = L; clipPlane.copy(localClip).applyMatrix4(cup.matrixWorld);
-  liqU.uAmt.value = greenIn; liqU.uSplit.value = lerp(L, .95, seg(.45, .62)); liqU.uSoft.value = lerp(.05, .38, seg(.45, .62)); liqU.uTime.value = t;
+  liqU.uAmt.value = greenIn; liqU.uSplit.value = lerp(L, 1.35, seg(.51, .64)); liqU.uSoft.value = lerp(.05, .38, seg(.51, .64)); liqU.uTime.value = t;
+  liqU.uRAmt.value = seg(.17, .2); liqU.uRSoft.value = lerp(.04, .2, seg(.36, .5));
   surface.position.y = L; surface.scale.setScalar(rIn(L));
-  surfMat.color.copy(MILK).lerp(GREEN, greenIn);
+  surfMat.color.copy(BERRY).lerp(MILK, milkIn).lerp(GREEN, greenIn);
   foam.visible = foamH > .01; foam.position.y = L - .02; foam.scale.set(rIn(L + foamH * .4) + .005, foamH, rIn(L + foamH * .4) + .005);
-  foamU.uDust.value = seg(.66, .73);
+  foamU.uDust.value = seg(.67, .74);
+  // toppings fall onto the dome of foam
+  const R0 = rIn(L + foamH * .4);
+  tops.forEach((o) => {
+    const k = clamp((p - o.t0) / .04, 0, 1); o.m.visible = k > 0 && foam.visible;
+    if (!o.m.visible) return;
+    const e = 1 - (1 - k) ** 2, rr = o.r * R0, yTop = L - .02 + foamH * (1.01 - .9 * (rr / R0) ** 2.2);
+    o.m.position.set(Math.cos(o.a) * rr, lerp(yTop + 3.5, yTop + .02, e), Math.sin(o.a) * rr);
+    o.m.rotation.set(o.rot.x + o.spin.x * (1 - e) - Math.PI / 2 * e, o.rot.y + o.spin.y * (1 - e), o.rot.z + o.spin.z * (1 - e));
+  });
 
   // matcha powder bursts above the cup and then hangs around it like a cloud
-  const burst = seg(.64, .76);
+  const burst = seg(.65, .77);
   powder.visible = burst > 0; powder.position.set(-.3, CH + .3, -.6);
-  powU.uT.value = burst * .85 + .15 * seg(.76, 1); powU.uA.value = Math.min(1, burst * 4) * lerp(1, .55, seg(.74, .82)); powU.uTime.value = t;
+  powU.uT.value = burst * .85 + .15 * seg(.77, 1); powU.uA.value = Math.min(1, burst * 4) * lerp(1, .5, seg(.75, .84)); powU.uTime.value = t;
 
   floaters.forEach((f, i) => {
-    const k = ss(clamp((p - f.t0) / .1, 0, 1));
+    const k = ss(clamp((p - f.t0) / .09, 0, 1));
     f.m.visible = k > 0;
     if (!k) return;
     const a = f.a + t * f.sp + p * 2 * Math.sign(f.sp), r = lerp(9, f.r, k);
@@ -338,9 +414,9 @@ function build() {
     f.m.rotation.set(f.rot.x + t * f.spin.x + (1 - k) * 4, f.rot.y + t * f.spin.y, f.rot.z + t * f.spin.z + (1 - k) * 3);
   });
 
-  const lk = seg(.74, .8), snap = Math.sin(clamp((p - .8) / .02, 0, 1) * Math.PI) * .04;
+  const lk = seg(.76, .81), snap = Math.sin(clamp((p - .81) / .02, 0, 1) * Math.PI) * .04;
   lid.visible = lk > 0; lid.position.y = CH + (1 - lk) * 3.2 - snap; lid.rotation.set((1 - lk) * .5, 0, (1 - lk) * -.3);
-  shadow.material.opacity = .55 + .2 * seg(.04, .2); shadow.scale.setScalar(1 - .08 * Math.sin(t * .9) * seg(.75, .95));
+  shadow.material.opacity = .55 + .2 * seg(.04, .2); shadow.scale.setScalar(1 - .08 * Math.sin(t * .9) * seg(.78, .95));
 }
 
 /* ---------- camera and drawing into a rectangle (as in villa.js) ---------- */
@@ -379,7 +455,7 @@ function takeShots() {
 let styled = "";
 function draw() {
   build();
-  const m = seg(.82, .94), full = { x: 0, y: 0, w: W, h: H }, slotR = m > 0 ? rel(slot) : full, siteR = m > 0 ? rel(site) : full;
+  const m = seg(.85, .95), full = { x: 0, y: 0, w: W, h: H }, slotR = m > 0 ? rel(slot) : full, siteR = m > 0 ? rel(site) : full;
   const r = mix(full, slotR, m), clip = cut(r, mix(full, siteR, m));
   const aspect = r.w / Math.max(1, r.h), narrow = W < 760;
   const az = lerp(-.3, .22, p) + (reduced ? 0 : Math.sin(time * .2) * .04), el = lerp(.34, .1, seg(0, .8));
@@ -391,13 +467,13 @@ function draw() {
   if (k === styled) return;
   styled = k;
   stage.style.setProperty("--m", m.toFixed(3));
-  browser.style.opacity = seg(.84, .91).toFixed(3);
+  browser.style.opacity = seg(.87, .92).toFixed(3);
   browser.classList.toggle("live", m > .95); browser.classList.toggle("done", m > .95);
   site.tabIndex = m > .95 ? 0 : -1;
   if (m < .95 && site.scrollTop) site.scrollTop = 0;
-  head.style.opacity = stepList.style.opacity = (1 - seg(.79, .86)).toFixed(3);
+  head.style.opacity = stepList.style.opacity = (1 - seg(.82, .88)).toFixed(3);
   prog.style.setProperty("--p", p.toFixed(4));
-  const n = p < .17 ? 0 : p < .37 ? 1 : p < .56 ? 2 : p < .64 ? 3 : p < .82 ? 4 : 5;
+  const n = p < .13 ? 0 : p < .27 ? 1 : p < .43 ? 2 : p < .58 ? 3 : p < .66 ? 4 : p < .85 ? 5 : 6;
   steps.forEach((s, i) => s.classList.toggle("on", i === n));
 }
 

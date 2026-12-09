@@ -260,6 +260,12 @@ shadowy(pool);
 const path = []; for (let i = 0; i < 7; i++) path.push(piece(box(1.7, .1, .9, mat.stone, -12.5 + (i % 2) * .4, .06, 6 + i * 1.6, scene, false)));
 const hedges = [[-PX + .6, 0, 1, PZ * 2 - 4], [0, -PZ + .6, PX * 2 - 4, 1]].map(([x, z, w, d]) => box(w, 1.4, d, mat.hedge, x, .7, z));
 const lamps = [[-13.6, 8], [-13.6, 12], [-13.6, 16], [17.5, 8], [17.5, 11.5], [1.5, 12]].map(([x, z]) => { const g = group(scene, x, 0, z); box(.14, .9, .14, mat.fascia, 0, .45, 0, g); box(.2, .14, .2, mat.lamp, 0, .9, 0, g, false); return g; });
+// light you can see: soft halos around the lamps and windows at dusk, a low sun with a warm glare
+const haloTex = tex(128, 128, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, "rgba(255,236,200,1)"); gr.addColorStop(.18, "rgba(255,190,120,.55)"); gr.addColorStop(.5, "rgba(255,150,80,.12)"); gr.addColorStop(1, "rgba(255,140,60,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, w); }, [1, 1]);
+const halo = (x, y, z, s) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); m.position.set(x, y, z); m.scale.setScalar(s); scene.add(m); return m; };
+const halos = [...lamps.map((l) => halo(l.position.x, 1, l.position.z, 3.4)),
+  ...[[-6, 2.3, 5.1], [-1, 2.3, 5.1], [4, 2.3, 5.1], [0, 5.9, 4.1], [7, 5.9, 4.1], [12, 5.9, 4.1]].map(([x, y, z]) => halo(x, y, z, 8))];
+const sunGlare = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true, transparent: true, fog: false })); sunGlare.scale.setScalar(520); scene.add(sunGlare);
 const leafMats = [0x5f7f39, 0x4f6d2f, 0x7d9a4b, 0x445f28, 0x6d8c40].map((c) => M(c, { roughness: 1 }));
 function leafGeo0(d = 3) { const g = d > 2 ? new THREE.SphereGeometry(1, 28, 20) : new THREE.SphereGeometry(1, 14, 10), q = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i); const k = 1 + (fbm(v.x * 2 + 9, v.y * 2 + v.z * 1.3) - .5) * .5; q.setXYZ(i, v.x * k, v.y * k, v.z * k); } g.computeVertexNormals(); return g; }
 const leafGeo = leafGeo0();
@@ -335,7 +341,7 @@ const hookAt = (q) => { let i = 1; while (i < HOOK.length - 1 && q > HOOK[i][0])
 
 /* ---------- build state for progress p ---------- */
 function build() {
-  const grd = seg(0, .06) * (1 - seg(.58, .66)), env = seg(.6, .78), glow = seg(.72, .86);
+  const grd = seg(0, .06) * (1 - seg(.58, .66)), env = seg(.6, .78), glow = seg(.66, .85);
   mat.grid.opacity = .55 * grd; grid.visible = grd > 0;
   stakes.forEach((s, i) => { const k = seq(i, 6, .02, .07) * (1 - seg(.1, .14)); s.visible = k > 0; s.scale.y = Math.max(.001, k); });
   form.forEach((f, i) => { drop(f, seq(i, 4, .06, .09, .015), 2.5); if (p > .14) { f.visible = seg(.14, .16) < 1; f.position.y -= seg(.14, .16) * .6; } });
@@ -388,7 +394,9 @@ function build() {
   hemi.intensity = lerp(1.3, 1, glow); mat.glass.opacity = lerp(.62, .4, glow); hemi.color.copy(skyU.mid.value).lerp(C(0xffffff), .4);
   scene.environment = glow > .5 ? envDusk : envDay;
   mat.inside.emissiveIntensity = .5 * seg(.3, .5) + 2.6 * glow; warm.forEach((l, i) => { l.intensity = (i < 2 ? seg(.3, .5) * 8 : seg(.55, .62) * 8) + 70 * clamp((glow - i * .08) * 2, 0, 1); }); ups.forEach((l, i) => { l.intensity = 90 * clamp((glow - .3 - i * .06) * 3, 0, 1); }); fill.intensity = lerp(.9, .35, glow); mat.lamp.emissiveIntensity = 3 * glow; mat.water.emissiveIntensity = .9 * glow;
-  renderer.toneMappingExposure = lerp(1.15, 1.25, glow);
+  renderer.toneMappingExposure = lerp(1.15, 1.3, glow);
+  halos.forEach((h, i) => { h.material.opacity = clamp((glow - .25 - (i % 6) * .04) * 2.5, 0, 1) * (i < lamps.length ? 1 : .85); });
+  sunGlare.position.copy(sd).multiplyScalar(1500); sunGlare.material.color.copy(skyU.sunCol.value); sunGlare.material.opacity = .55 + .35 * Math.sin(glow * Math.PI);
   return h;
 }
 
@@ -427,7 +435,7 @@ function takeShots() {
 
 let styled = "", t0 = performance.now();
 function draw(now = performance.now()) {
-  const h = build(), m = seg(.8, .93);
+  const h = build(), m = seg(.86, .95);
   // camera: slow orbit around the house; at the end a low view with lake and mountains for the hero
   const full = { x: 0, y: 0, w: W, h: H }, slotR = m > 0 ? rel(slot) : full, siteR = m > 0 ? rel(site) : full;
   const r = mix(full, slotR, m), clip = cut(r, mix(full, siteR, m));
@@ -442,13 +450,13 @@ function draw(now = performance.now()) {
   if (key === styled) return;
   styled = key;
   stage.style.setProperty("--m", m.toFixed(3));
-  browser.style.opacity = seg(.82, .9).toFixed(3);
+  browser.style.opacity = seg(.88, .93).toFixed(3);
   browser.classList.toggle("live", m > .95); browser.classList.toggle("done", m > .95);
   site.tabIndex = m > .95 ? 0 : -1;
   if (m < .95 && site.scrollTop) site.scrollTop = 0;
-  head.style.opacity = stepList.style.opacity = (1 - seg(.77, .84)).toFixed(3);
+  head.style.opacity = stepList.style.opacity = (1 - seg(.84, .89)).toFixed(3);
   prog.style.setProperty("--p", p.toFixed(4));
-  const n = p < .09 ? 0 : p < .2 ? 1 : p < .31 ? 2 : p < .6 ? 3 : p < .8 ? 4 : 5;
+  const n = p < .09 ? 0 : p < .2 ? 1 : p < .31 ? 2 : p < .6 ? 3 : p < .78 ? 4 : 5;
   steps.forEach((s, i) => s.classList.toggle("on", i === n));
 }
 
@@ -459,7 +467,7 @@ const loop = (now) => {
   const target = progress(), dt = Math.min((now - (last || now)) / 1000, .05); last = now;
   const before = p;
   p = reduced || Math.abs(target - p) < .0003 ? target : p + (target - p) * (1 - Math.exp(-dt * 7));
-  const live = p > .92; // the finished house keeps breathing inside the example site
+  const live = p > .94; // the finished house keeps breathing inside the example site
   if (p !== before || dirty || live) { draw(now); dirty = false; }
   if (visible && (p !== target || live)) raf = requestAnimationFrame(loop); else last = 0;
 };
