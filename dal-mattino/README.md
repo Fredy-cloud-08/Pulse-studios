@@ -1,11 +1,11 @@
 # Dal Mattino · Kundenentwurf
 
-Statische Seite ohne Build-Schritt, wie der Rest des Repos. three.js kommt aus `../vendor/`.
+Statische Seite ohne Build-Schritt, wie der Rest des Repos.
 
 ## Lokal starten und auf dem Handy testen
 
 ```sh
-cd Pulse-studios            # Repo-Wurzel, nicht dieser Ordner (three.js liegt in ../vendor)
+cd Pulse-studios            # Repo-Wurzel
 python3 -m http.server 8000
 ```
 
@@ -19,16 +19,24 @@ Ein Doppelklick auf `index.html` funktioniert nicht, weil Browser JavaScript-Mod
 | Was | Datei |
 | --- | --- |
 | Geschäftsdaten (Adresse, Route, Instagram, Öffnungszeiten, Ladenfoto), Vorschau ein/aus | `data.js` → `site` |
-| Eissorten (Name, Satz, Farben, Foto, freigegeben, Merkmale wie vegan) | `data.js` → `flavors` |
+| Sorten: Reihenfolge, Name, Satz, Hintergrund- und Schriftfarbe, Lage der Kugeln, freigegeben | `data.js` → `flavors` |
 | Gelato zum Mitnehmen (Grössen, Preise, Bestelllink) | `data.js` → `takeaway` |
-| Getränkekarte, Videos/Poster für Cappuccino und Iced Matcha | `data.js` → `drinkMenu`, `drinks` |
-| Dolci | `data.js` → `dolci` |
-| Gerechnete Vorschaubilder (Gelato, Zimtschnecke, Crêpe) | `surface.js` |
-| 3D-Zubereitung Cappuccino und Iced Matcha | `drinks.js` (Zeitplan in `build()`) |
-| Spatel-Übergang, Vitrine, Detailansicht, Dolci-Wechsel | `app.js` |
+| Caffè, Matcha, Dolci | `data.js` → `caffe`, `matcha`, `dolci` |
+| Sortenbühne (Scroll-Übergang, Pfeile, Wischen, Autoplay), Sortenraster, Detailansicht | `app.js` |
 | Gestaltung | `style.css` |
 
-Eigene Fotos und Videos kommen in einen Ordner `media/`. Danach trägt man den Pfad in `data.js` ein, z. B. `image: "media/pistazie.jpg"`. Ein Foto ersetzt das Rendering. Ein Video ersetzt die 3D-Szene: Auf dem Desktop wird es per Scrollen abgespielt, auf dem Handy per Knopf.
+### Bilder der Sorten
+
+Pro Sorte liegen in `media/` vier WebP-Dateien mit gleichem Format (928 × 1152):
+
+- `<id>.webp`: das ganze Foto (Sortenraster und Detailansicht)
+- `<id>-kugeln.webp`: nur die zwei Kugeln, freigestellt
+- `<id>-hinten.webp`: scharfe Zutaten hinter den Kugeln
+- `<id>-vorne.webp`: unscharfe Zutaten im Vordergrund
+
+Die Startseite legt die Ebenen übereinander. Der Sortenname liegt hinter allen Ebenen. Beim Scrollen dreht sich die aktuelle Sorte nach rechts weg, während die nächste aus derselben Silhouette hervordreht. Die Reihenfolge in `flavors` folgt dem Farbverlauf Grün → Gelb → Creme → Weiss → Braun → Rot → Rosa → Pfirsich.
+
+Eine neue Sorte braucht ein Foto im gleichen Stil (zwei Kugeln mittig, einfarbiger Hintergrund, schwebende Zutaten). Das Foto wird freigestellt (z. B. mit rembg/BiRefNet), in die drei Ebenen zerlegt und dann in `data.js` eingetragen. `bg` und `box` werden aus dem Foto gemessen.
 
 Für die öffentliche Version `site.preview` auf `false` setzen. Dann verschwinden der Entwurfshinweis und alle Einträge ohne `confirmed: true`.
 

@@ -1,212 +1,269 @@
-import { site, flavors as allFlavors, takeaway, drinks, drinkMenu, dolci as allDolci, visible } from "./data.js";
-import { render } from "./surface.js";
+import { site, flavors as allFlavors, takeaway, caffe, matcha, dolci, visible } from "./data.js";
 
-const $ = (id) => document.getElementById(id);
-const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const F = visible(allFlavors);
+const N = F.length;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => x * x * (3 - 2 * x);
 const pad = (n) => String(n).padStart(2, "0");
-const clamp = (v, a, b) => Math.min(Math.max(v, a), b), ss = (t) => t * t * (3 - 2 * t);
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const big = matchMedia("(min-width: 1024px) and (pointer: fine)").matches && !reduced;
-const dpr = Math.min(devicePixelRatio || 1, 1.6);
-const flavors = visible(allFlavors), dolci = visible(allDolci);
-const loadImg = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-// photo from data.js if there is one, otherwise a preview rendering
-const media = (item, w, hgt, opt) => item.image ? Promise.resolve(item.image) : render(item.look, Math.round(w * dpr), Math.round(hgt * dpr), opt);
-// renders run one after another, so the page stays responsive
-let queue = Promise.resolve();
-const later = (job) => (queue = queue.then(() => new Promise((ok) => setTimeout(() => job().then(ok, ok), 30))));
-const near = (el, fn) => new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); fn(); } }, { rootMargin: "800px" }).observe(el);
+const rgb = (hex) => [1, 3, 5].map((o) => parseInt(hex.slice(o, o + 2), 16));
+const mix = (a, b, t) => `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(" ")})`;
+const alt = (f) => (site.preview ? "KI-Beispielbild: " : "") + `zwei Kugeln ${f.name}`;
 
-if (site.preview) $("draft").hidden = false;
-const top = document.querySelector(".top");
-addEventListener("scroll", () => top.classList.toggle("solid", scrollY > 40), { passive: true });
-$("route-hero").href = site.route;
-
-/* ---------- 1 · hero ---------- */
+/* ---------- static content from data.js ---------- */
+$$("[data-preview]").forEach((e) => (e.hidden = !site.preview));
+$$("[data-route]").forEach((a) => (a.href = site.route));
+$$("[data-insta]").forEach((a) => (a.href = site.instagram));
+if (site.hours) {
+  const dl = $("[data-hours]");
+  dl.append(...site.hours.flatMap(([d, h]) => [Object.assign(document.createElement("dt"), { textContent: d }), Object.assign(document.createElement("dd"), { textContent: h })]));
+  dl.hidden = false;
+  $("[data-hours-missing]").hidden = true;
+  $("[data-hours-short]").textContent = " · " + site.hours.map(([d, h]) => `${d} ${h}`).join(", ");
+}
+if (site.storefront) {
+  const fig = $("[data-storefront]");
+  Object.assign(fig.querySelector("img"), { src: site.storefront.src, alt: site.storefront.alt });
+  fig.hidden = false;
+}
+const list = (el, items) => el.append(...items.map((it) => {
+  const li = document.createElement("li");
+  li.textContent = it.name;
+  const extra = it.price ?? it.line;
+  if (extra) li.append(Object.assign(document.createElement("small"), { textContent: extra }));
+  return li;
+}));
+list($('[data-list="caffe"]'), caffe);
+list($('[data-list="matcha"]'), matcha);
+list($('[data-list="dolci"]'), dolci);
 {
-  const hero = document.querySelector(".hero"), cv = $("hero-cv"), g = cv.getContext("2d"), copy = $("hero-copy");
-  let pic = null, p = 0, W = 0, H = 0;
-  if (big) hero.classList.add("sweep");
-  const size = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); };
-  const cover = (img) => { const s = Math.max(W / img.width, H / img.height), w = img.width * s, hh = img.height * s; g.drawImage(img, (W - w) / 2, (H - hh) / 2, w, hh); };
-  function draw() {
-    if (!pic) return;
-    g.clearRect(0, 0, W, H); cover(pic);
-    if (!big || p <= 0) return;
-    // the spatula: a long steel blade, tilted, moving from right to left; behind it the view opens
-    const e = ss(clamp(p, 0, 1)), slant = Math.tan(.2) * H, bw = Math.max(54, W * .045);
-    const X = W + bw + slant - e * (W + 2 * bw + 2 * slant);
-    const xt = X + slant / 2, xb = X - slant / 2, len = Math.hypot(xb - xt, H), nx = -H / len, ny = (xb - xt) / len; // left normal
-    const strip = (o0, o1) => { g.beginPath(); g.moveTo(xt + nx * o0, ny * o0); g.lineTo(xb + nx * o0, H + ny * o0); g.lineTo(xb + nx * o1, H + ny * o1); g.lineTo(xt + nx * o1, ny * o1); g.closePath(); };
-    const across = (o0, o1, stops) => { const gr = g.createLinearGradient(X + nx * o0, H / 2 + ny * o0, X + nx * o1, H / 2 + ny * o1); stops.forEach(([t, c]) => gr.addColorStop(t, c)); return gr; };
-    g.save(); g.globalCompositeOperation = "destination-out"; strip(0, -W * 2); g.fill(); g.restore();          // open the view behind
-    strip(bw * .3, bw * 2.2); g.fillStyle = across(bw * .3, bw * 2.2, [[0, "rgba(50,35,15,.32)"], [.35, "rgba(255,250,235,.22)"], [1, "rgba(255,250,235,0)"]]); g.fill(); // gelato pushed ahead of the blade
-    g.save(); g.shadowColor = "rgba(35,22,10,.5)"; g.shadowBlur = 34; g.shadowOffsetX = -22; g.shadowOffsetY = 10;
-    strip(-bw * .5, bw * .5); g.fillStyle = "#777"; g.fill(); g.restore();
-    const s = .35 + .3 * Math.sin(p * 5);                                                                       // the reflection travels along the steel
-    strip(-bw * .5, bw * .5);
-    g.fillStyle = across(bw * .5, -bw * .5, [[0, "#5c6266"], [.08, "#c9cfd2"], [clamp(s - .12, .1, .9), "#8d9498"], [clamp(s, .1, .9), "#f4f7f8"], [clamp(s + .14, .1, .95), "#9aa1a5"], [.93, "#b8bec1"], [1, "#4b5054"]]);
-    g.fill();
-    g.save(); g.clip(); g.globalAlpha = .12; g.strokeStyle = "#fff"; g.lineWidth = .6;                           // brushed steel
-    for (let i = -bw / 2; i < bw / 2; i += 3.2) { g.beginPath(); g.moveTo(xt + nx * i, ny * i); g.lineTo(xb + nx * i, H + ny * i); g.stroke(); }
-    g.restore();
-  }
-  const progress = () => { const r = hero.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight), 0, 1); };
-  let raf = 0;
-  const tick = () => { raf = 0; p = progress(); copy.style.opacity = big ? clamp(1 - p * 2.6, 0, 1) : 1; copy.style.visibility = p > .5 ? "hidden" : ""; draw(); };
-  if (big) addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
-  addEventListener("resize", () => { size(); tick(); });
-  size();
-  const src = site.hero.image ? Promise.resolve(site.hero.image)
-    : render(allFlavors[0].look, Math.round(Math.min(W, 1800) * dpr), Math.round(Math.min(H, 1100) * dpr), { seed: 4, scale: 2.6 });
-  src.then((u) => u && loadImg(u)).then((img) => { if (!img) return; pic = img; tick(); $("hero-note").hidden = !!site.hero.image; });
-  cv.setAttribute("role", "img"); cv.setAttribute("aria-label", site.hero.alt);
+  const p = $(".takeaway");
+  p.textContent = `Gelato zum Mitnehmen: ${takeaway.sizes.join(", ")} g` + (takeaway.prices ? ` · ${takeaway.prices.join(" / ")}` : "") + ".";
+  if (takeaway.orderUrl) p.append(" ", Object.assign(document.createElement("a"), { href: takeaway.orderUrl, textContent: "Vorbestellen" }));
 }
 
-/* ---------- 2 · the gelato counter ---------- */
-const urls = [];
-{
-  const list = $("tubs"), n = flavors.length;
-  $("g-note").hidden = !site.preview;
-  flavors.forEach((f, i) => {
-    const img = h("img", { alt: "", loading: "lazy", decoding: "async" });
-    const b = h("button", { className: "tub", type: "button" }, h("figure", {}, img), h("span", { className: "label" }, h("span", { className: "num" }, pad(i + 1)), h("span", { className: "name" }, f.name)));
-    b.style.setProperty("--t", f.tone);
-    b.setAttribute("aria-label", `${f.name}, Details ansehen`);
-    b.onclick = () => openDetail(i, b);
-    list.append(h("li", {}, b));
-    urls[i] = null; f._img = img;
-  });
-  near(list, () => flavors.forEach((f, i) => later(() => media(f, 560, 700, { seed: i + 1 }).then((u) => { urls[i] = u; if (u) f._img.src = u; }))));
-  // the counter: which tub is at the left edge
-  const step = () => list.children[1] ? list.children[1].offsetLeft - list.children[0].offsetLeft : 1;
-  const update = () => {
-    const i = clamp(Math.round(list.scrollLeft / step()), 0, n - 1);
-    $("tub-count").textContent = `${pad(i + 1)} / ${pad(n)}`;
-    $("tub-prev").disabled = list.scrollLeft < 4; $("tub-next").disabled = list.scrollLeft > list.scrollWidth - list.clientWidth - 4;
+/* ---------- hero: build one layer set per flavour ---------- */
+const stage = $("#stage"), pin = $(".pin"), frame = $(".frame"), namesEl = $(".names"), shadow = $(".shadow");
+const layers = F.map((f) => {
+  const origin = `${((f.box[0] + f.box[2]) / 2) * 100}% ${((f.box[1] + f.box[3]) / 2) * 100}%`;
+  const img = (part, cls = "") => {
+    const el = document.createElement("img");
+    el.className = cls;
+    el.alt = ""; el.decoding = "async"; el.draggable = false;
+    el.dataset.src = `media/${f.id}-${part}.webp`;
+    el.style.transformOrigin = origin;
+    return el;
   };
-  list.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
-  $("tub-prev").onclick = () => list.scrollBy({ left: -step(), behavior: reduced ? "auto" : "smooth" });
-  $("tub-next").onclick = () => list.scrollBy({ left: step(), behavior: reduced ? "auto" : "smooth" });
-  addEventListener("resize", update); update();
+  const name = Object.assign(document.createElement("span"), { className: "name", textContent: f.name });
+  name.style.setProperty("--len", Math.max(f.name.length, 6));
+  namesEl.append(name);
+  const L = { far: img("hinten", "edge"), scoops: img("kugeln"), near: img("vorne", "edge"), name, bg: f.bg.map(rgb), ink: rgb(f.ink) };
+  frame.append(L.far, L.scoops, L.near);
+  return L;
+});
+const load = (k) => {
+  if (k < 0 || k >= N) return;
+  for (const el of [layers[k].scoops, layers[k].far, layers[k].near]) if (!el.src) el.src = el.dataset.src;
+};
+$(".count").innerHTML = `<b>01</b> / ${pad(N)}`;
+$(".detail .eyebrow").innerHTML = `<span class="pos"></span> / ${pad(N)}`;
 
-  // takeaway
-  takeaway.sizes.forEach((ml, i) => {
-    const price = takeaway.prices?.[i];
-    const box = h("span", { className: "box" }); box.style.setProperty("--h", `${60 + ml * .09}px`);
-    $("boxes").append(h("li", {}, box, h("b", {}, `${ml} ml`), h("small", {}, price ? `CHF ${price}` : "")));
-  });
-  if (takeaway.orderUrl) $("ta-note").replaceWith(h("a", { className: "btn", href: takeaway.orderUrl, target: "_blank", rel: "noopener" }, "Bestellen"));
-  else $("ta-note").textContent = site.preview ? "Preise und Bestelllink folgen, sobald aktuelle Angaben vorliegen." : "Die aktuellen Preise erfahrt ihr an der Theke.";
-}
+/* ---------- scroll position ⇄ flavour index ---------- */
+const STEP = 80; // vh of scrolling per flavour change
+let top0 = 0, span = 1;
+const measure = () => {
+  stage.style.height = `calc(100svh + ${(N - 1) * STEP}vh)`;
+  top0 = stage.offsetTop;
+  span = Math.max(1, stage.offsetHeight - pin.offsetHeight);
+};
+const posF = () => (N < 2 ? 0 : clamp((scrollY - top0) / span) * (N - 1));
+const yFor = (k) => top0 + (span * k) / Math.max(1, N - 1);
+const inHero = () => scrollY < top0 + span + 4;
 
-/* ---------- gelato detail: one tub after the other, like moving along the counter ---------- */
-let cur = 0, opener = null;
-const dlg = $("detail");
-function showFlavor(i, dir = 0) {
-  const n = flavors.length; cur = (i + n) % n; const f = flavors[cur];
-  dlg.style.setProperty("--tone", f.tone); dlg.style.setProperty("--dink", f.ink);
-  $("d-count").textContent = `${pad(cur + 1)} / ${pad(n)}`; $("d-name").textContent = f.name; $("d-line").textContent = f.line;
-  $("d-tags").textContent = f.confirmed ? f.tags.join(" · ") : "";        // dietary notes only from confirmed data
-  $("d-note").hidden = !(site.preview && !f.confirmed);
-  const box = $("d-media"), old = [...box.children];
-  const img = h("img", { alt: `${f.name}, Oberfläche in Nahaufnahme` });
-  const set = (u) => { if (u) img.src = u; };
-  urls[cur] ? set(urls[cur]) : media(f, 560, 700, { seed: cur + 1 }).then((u) => { urls[cur] = u; set(u); f._img.src = u; });
-  if (dir && !reduced) img.className = dir > 0 ? "from-right" : "from-left";
-  box.append(img);
-  if (dir && !reduced) { img.getBoundingClientRect(); img.className = ""; old.forEach((o) => { o.className = dir > 0 ? "to-left" : "to-right"; setTimeout(() => o.remove(), 700); }); }
-  else old.forEach((o) => o.remove());
-}
-function openDetail(i, from) { opener = from; showFlavor(i); dlg.showModal(); $("d-close").focus(); }
-$("d-prev").onclick = () => showFlavor(cur - 1, -1);
-$("d-next").onclick = () => showFlavor(cur + 1, 1);
-$("d-close").onclick = () => dlg.close();
-dlg.addEventListener("close", () => opener?.focus());
-dlg.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") showFlavor(cur + 1, 1); if (e.key === "ArrowLeft") showFlavor(cur - 1, -1); });
-{ let x0 = null; const m = $("d-media");
-  m.addEventListener("pointerdown", (e) => { x0 = e.clientX; });
-  m.addEventListener("pointerup", (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) showFlavor(cur + (e.clientX < x0 ? 1 : -1), e.clientX < x0 ? 1 : -1); x0 = null; });
-  m.style.touchAction = "pan-y"; }
+/* ---------- render one frame of the stage ---------- */
+let pair = -1, shown = -1;
+const set = (el, transform, opacity) => { el.style.transform = transform; el.style.opacity = opacity; };
 
-/* ---------- 3 · caffè & matcha ---------- */
-{
-  const sec = $("caffe"), cv = $("c-cv"), word = $("c-word"), bar = $("c-prog"), play = $("c-play"), video = $("c-video"), poster = $("c-poster");
-  let mode = "cappuccino", p = big ? 0 : 1, scene = null, anim = 0;
-  if (big) sec.classList.add("scrub");
-  const useVideo = () => !!drinks[mode].video;
-  function apply() {
-    bar.style.transform = `scaleX(${p})`;
-    const done = p > .9; word.textContent = drinks[mode].label; word.classList.toggle("on", done);
-    if (useVideo()) { if (video.duration) video.currentTime = p * video.duration; }
-    else scene?.setProgress(p);
+function render(f) {
+  const i = Math.min(Math.floor(f), N - 1);
+  const t = i >= N - 1 ? 0 : ease(clamp((f - i - 0.12) / 0.76)); // dwell at both ends of every step
+  const W = innerWidth, still = reduce.matches;
+  const a = layers[i], b = layers[i + 1];
+
+  if (pair !== i) {
+    pair = i;
+    layers.forEach((L, k) => {
+      const on = k === i || k === i + 1;
+      for (const el of [L.far, L.scoops, L.near]) el.style.visibility = on ? "visible" : "hidden";
+      L.name.style.visibility = on ? "visible" : "hidden";
+      // stacking: far ingredients behind both scoop pairs, the leaving scoops in front of the arriving ones
+      const z = k === i ? [1, 4, 6] : [2, 3, 5];
+      [L.far.style.zIndex, L.scoops.style.zIndex, L.near.style.zIndex] = z;
+    });
+    for (let k = i - 1; k <= i + 2; k++) load(k);
   }
-  function setMode(m) {
-    if (m === mode) return; mode = m;
-    sec.dataset.mode = m;
-    sec.querySelectorAll("[data-drink]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.drink === m));
-    const d = drinks[m];
-    video.hidden = !d.video; cv.hidden = !!d.video; poster.hidden = !d.poster || !!d.video;
-    if (d.video) { video.src = d.video; video.poster = d.poster ?? ""; video.preload = "auto"; }
-    if (d.poster) poster.src = d.poster;
-    if (!big) { cancelAnimationFrame(anim); p = 1; play.textContent = "Zubereitung ansehen"; }
-    cv.classList.add("swap");
-    setTimeout(() => { scene?.setMode(m); apply(); cv.classList.remove("swap"); }, reduced ? 0 : 320);
-  }
-  sec.querySelectorAll("[data-drink]").forEach((b) => (b.onclick = () => setMode(b.dataset.drink)));
-  if (big) {
-    const prog = () => { const r = sec.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight), 0, 1); };
-    addEventListener("scroll", () => { const q = prog(); if (q !== p) { p = q; apply(); } }, { passive: true });
+
+  a.scoops.style.maskImage = a.scoops.style.webkitMaskImage = "none"; // may still carry the mask from when it was arriving
+  // leaving flavour: rolls clockwise to the right, near ingredients faster than far ones
+  if (still) {
+    set(a.scoops, "none", 1 - t); set(a.far, "none", 1 - t); set(a.near, "none", 1 - t);
   } else {
-    play.onclick = () => {
-      cancelAnimationFrame(anim);
-      if (useVideo()) { video.currentTime = 0; video.play(); return; }
-      const t0 = performance.now(), dur = 8000;
-      const step = (t) => { p = Math.min((t - t0) / dur, 1); apply(); if (p < 1) anim = requestAnimationFrame(step); else play.textContent = "Nochmals abspielen"; };
-      play.textContent = "Läuft …"; anim = requestAnimationFrame(step);
-    };
-    video.addEventListener("ended", () => (play.textContent = "Nochmals abspielen"));
+    set(a.scoops, `translateX(${t * 0.55 * W}px) rotate(${t * 58}deg)`, 1 - clamp((t - 0.62) / 0.33));
+    set(a.far, `translateX(${t * 0.42 * W}px)`, 1 - t);
+    set(a.near, `translateX(${t * 1.05 * W}px) scale(${1 + 0.08 * t})`, 1 - clamp(t * 1.3));
   }
-  apply();
-  // the 3D scene loads when the section comes near; without WebGL the poster or the label stays
-  near(sec, () => import("./drinks.js").then(({ createScene }) => {
-    scene = createScene(cv, { lite: !big, still: reduced });
-    scene.setMode(mode); apply();
-  }).catch((e) => { console.warn(e); word.classList.add("on"); }));
-  menuFill();
-}
-function menuFill() {
-  drinkMenu.forEach((d) => $("menu").append(h("li", {}, h("span", {}, d.name), h("span", {}, d.price ? `CHF ${d.price}` : ""))));
+  set(a.name, `translateX(${still ? 0 : t * 0.3 * W}px)`, 1 - clamp(t * 2.4)); // gone before the new name shows
+
+  if (b) {
+    // arriving flavour: starts smaller and counter-rotated exactly behind the leaving scoops,
+    // a mask opens from its left contour, then it turns into place
+    if (still) {
+      set(b.scoops, "none", t); set(b.far, "none", t); set(b.near, "none", t);
+      b.scoops.style.maskImage = b.scoops.style.webkitMaskImage = "none";
+    } else {
+      const r = 1 - t;
+      set(b.scoops, `translateX(${-r * 0.03 * W}px) rotate(${-r * 32}deg) scale(${0.86 + 0.14 * t})`, 1);
+      const m = -6 + clamp(t * 1.7) * 112;
+      b.scoops.style.maskImage = b.scoops.style.webkitMaskImage =
+        m >= 105 ? "none" : `linear-gradient(100deg, #000 ${m}%, transparent ${m + 5}%)`;
+      set(b.far, `translateX(${-r * 0.2 * W}px)`, clamp(t * 1.2));
+      set(b.near, `translateX(${-r * 0.45 * W}px) scale(${1.08 - 0.08 * t})`, clamp((t - 0.15) / 0.7));
+    }
+    set(b.name, `translateX(${still ? 0 : -(1 - t) * 0.18 * W}px)`, clamp((t - 0.45) / 0.4));
+  }
+  shadow.style.opacity = 1 - 0.6 * Math.sin(Math.PI * t);
+
+  const B = b || a, root = document.documentElement.style;
+  root.setProperty("--bg-in", mix(a.bg[0], B.bg[0], t));
+  root.setProperty("--bg-out", mix(a.bg[1], B.bg[1], t));
+  root.setProperty("--ink", mix(a.ink, B.ink, clamp((t - 0.4) / 0.2))); // short switch: light/dark inks pass a low-contrast middle
+
+  const idx = Math.round(f);
+  if (idx !== shown) {
+    shown = idx;
+    $(".count b").textContent = pad(idx + 1);
+    $("#flavor-now").textContent = F[idx].name;
+    $(".arrow.prev").disabled = idx === 0;
+    $(".arrow.next").disabled = idx === N - 1;
+    $('meta[name="theme-color"]').content = F[idx].bg[0];
+  }
 }
 
-/* ---------- 4 · dolci ---------- */
-{
-  const box = $("dl-media"), list = $("dl-list"), urlsD = [];
-  let sel = -1;
-  const show = (i) => {
-    if (i === sel) return; sel = i;
-    list.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-pressed", k === i));
-    const d = dolci[i], img = h("img", { alt: d.name });
-    img.style.opacity = 0;
-    const put = (u) => { if (!u) return; img.src = u; img.decode?.().catch(() => {}).then(() => { img.style.opacity = 1; [...box.children].filter((o) => o !== img).forEach((o) => setTimeout(() => o.remove(), 650)); }); };
-    box.append(img);
-    urlsD[i] ? put(urlsD[i]) : media(d, 640, 740, { seed: i + 2, scale: d.look.mode ? 4.8 : 3.2 }).then((u) => { urlsD[i] = u; put(u); });
-    $("dl-note").hidden = !!d.image;
-  };
-  dolci.forEach((d, i) => {
-    const b = h("button", { type: "button" }, h("span", { className: "n" }, d.name), h("span", { className: "l" }, d.line));
-    b.setAttribute("aria-pressed", "false"); b.onclick = () => show(i);
-    list.append(h("li", {}, b));
-  });
-  near(box, () => show(0));
+/* ---------- motion: scroll tweens, snapping, autoplay ---------- */
+let tw = null, lastY = -1, lastInput = performance.now(), dir = 1, touching = false, idleTimer = 0;
+const target = () => (tw ? tw.k : Math.round(posF()));
+
+function go(k) {
+  k = clamp(k, 0, N - 1);
+  const y = yFor(k);
+  if (reduce.matches || Math.abs(y - scrollY) < 1) { tw = null; scrollTo({ top: y, behavior: "instant" }); return; }
+  tw = { k, y0: scrollY, y, t0: performance.now(), dur: 900 + Math.min(700, Math.abs(y - scrollY) * 0.15) };
+}
+const userInput = () => { lastInput = performance.now(); tw = null; };
+
+function loop(now) {
+  if (tw) {
+    const p = clamp((now - tw.t0) / tw.dur);
+    const e = p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
+    scrollTo({ top: tw.y0 + (tw.y - tw.y0) * e, behavior: "instant" });
+    if (p >= 1) tw = null;
+  }
+  if (scrollY !== lastY) {
+    lastY = scrollY;
+    if (inHero() || scrollY < top0 + span + innerHeight) render(posF());
+    $(".top").classList.toggle("solid", scrollY > top0 + span + innerHeight - 70);
+  }
+  requestAnimationFrame(loop);
 }
 
-/* ---------- 5 · visit ---------- */
-{
-  $("addr").innerHTML = "";
-  $("addr").append(site.name, h("br"), site.address.street, h("br"), site.address.city);
-  $("route").href = site.route; $("insta").href = site.instagram;
-  if (site.hours) $("hours").append(h("dl", { className: "hours" }, ...site.hours.flatMap(([d, t]) => [h("dt", {}, d), h("dd", { style: "margin:0" }, t)])));
-  else $("hours").append(h("p", { className: "hint" }, "Aktuelle Öffnungszeiten findet ihr über den Standort in Google Maps."));
-  if (site.storefront) { const f = $("front"); f.append(h("img", { src: site.storefront.src, alt: site.storefront.alt, loading: "lazy" })); f.hidden = false; }
+// after a manual scroll stops between two flavours, finish the turn in the direction it was going
+let prevY = scrollY;
+addEventListener("scroll", () => {
+  if (tw) return;
+  if (scrollY !== prevY) dir = Math.sign(scrollY - prevY);
+  prevY = scrollY;
+  lastInput = performance.now();
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    if (tw || touching || !inHero() || scrollY < top0 - 2) return;
+    const f = posF(), u = f - Math.floor(f);
+    if (u < 0.004 || u > 0.996) return;
+    go(u < 0.12 ? Math.floor(f) : u > 0.88 ? Math.ceil(f) : dir > 0 ? Math.ceil(f) : Math.floor(f));
+  }, 180);
+}, { passive: true });
+
+addEventListener("wheel", userInput, { passive: true });
+addEventListener("pointerdown", userInput, { passive: true });
+addEventListener("touchstart", (e) => { userInput(); touching = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+let sx = 0, sy = 0;
+addEventListener("touchend", (e) => {
+  touching = false;
+  const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+  if (dlg.open) { if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) show(cur - Math.sign(dx)); return; }
+  if (inHero() && scrollY >= top0 - 2 && Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(target() - Math.sign(dx));
+  else window.dispatchEvent(new Event("scroll")); // re-arm the snap after a lifted finger
+}, { passive: true });
+
+addEventListener("keydown", (e) => {
+  userInput();
+  if (dlg.open || e.altKey || e.metaKey || e.ctrlKey || !inHero() || scrollY < top0 - 2) return;
+  const k = target();
+  const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+  if (!step) return;
+  if (step > 0 && k >= N - 1 && e.key !== "ArrowRight") return; // past the last flavour the page scrolls on
+  if (step < 0 && k <= 0) return;
+  e.preventDefault();
+  go(k + step);
+});
+$(".arrow.prev").addEventListener("click", () => go(target() - 1));
+$(".arrow.next").addEventListener("click", () => go(target() + 1));
+
+// autoplay: after 6 s without input, only while the stage is on screen
+setInterval(() => {
+  if (reduce.matches || tw || dlg.open || document.hidden) return;
+  if (performance.now() - lastInput < 6000 || !inHero() || scrollY < top0 - 2) return;
+  const k = Math.round(posF());
+  if (k < N - 1) { go(k + 1); lastInput = performance.now() + tw?.dur; }
+}, 400);
+
+/* ---------- alle Sorten + detail ---------- */
+const dlg = $(".detail");
+let cur = 0;
+$(".grid").append(...F.map((f, k) => {
+  const li = document.createElement("li");
+  const btn = Object.assign(document.createElement("button"), { className: "card", type: "button" });
+  btn.style.setProperty("--c", f.bg[0]);
+  btn.style.setProperty("--k", f.ink);
+  btn.append(
+    Object.assign(document.createElement("img"), { src: `media/${f.id}.webp`, alt: alt(f), loading: "lazy", width: 928, height: 1152 }),
+    Object.assign(document.createElement("span"), { textContent: f.name }),
+  );
+  btn.addEventListener("click", () => { show(k); dlg.showModal(); });
+  li.append(btn);
+  return li;
+}));
+function show(k) {
+  cur = (k + N) % N;
+  const f = F[cur];
+  dlg.style.setProperty("--c", f.bg[0]);
+  dlg.style.setProperty("--k", f.ink);
+  Object.assign($("img", dlg), { src: `media/${f.id}.webp`, alt: alt(f) });
+  $("h3", dlg).textContent = f.name;
+  $(".line", dlg).textContent = f.line;
+  $(".pos", dlg).textContent = pad(cur + 1);
 }
+$(".d-prev").addEventListener("click", () => show(cur - 1));
+$(".d-next").addEventListener("click", () => show(cur + 1));
+dlg.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") show(cur - 1);
+  if (e.key === "ArrowRight") show(cur + 1);
+});
+dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+
+/* ---------- start ---------- */
+measure();
+addEventListener("resize", () => { measure(); lastY = -1; });
+render(posF());
+requestAnimationFrame(loop);
