@@ -127,23 +127,32 @@ section h2 { font-size: clamp(52px, 9vw, 120px); }
   mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 7%, #000 93%, transparent);
   -webkit-mask-composite: source-in; mask-composite: intersect; }
 
-/* ---------- drink stage (matcha.js) ---------- */
-.drink { position: relative; height: 100svh; min-height: 620px; overflow: hidden; padding: 0 !important; color: #1f2b0c;
-  background: radial-gradient(110% 85% at 50% 58%, #b9cc8e 0%, #a5bb78 35%, #7c905c 100%); --dfh: min(90svh, 140vw); }
+/* ---------- drink stages (drinks.js) ---------- */
+.drink { position: relative; height: 100svh; min-height: 620px; overflow: hidden; padding: 0 !important; color: var(--k, #1f2b0c);
+  background: radial-gradient(110% 85% at 50% 58%, var(--c1) 0%, var(--c1) 30%, var(--c2) 100%); --dfh: min(90svh, 140vw); }
+.drink.matcha { --c1: #b9cc8e; --c2: #7c905c; }
+.drink.cappu { --c1: #5a3a26; --c2: #1c110a; --k: #3a2111; }
 .drink .kicker { top: calc(env(safe-area-inset-top) + 74px); }
-.dframe { position: absolute; left: 50%; top: 53%; height: var(--dfh); aspect-ratio: 928 / 1152; transform: translate(-50%, -50%); }
-.dframe > img, .d-empty { position: absolute; inset: 0; width: 100%; height: 100%; }
-.dframe .d-ice, .dframe .d-splash { inset: auto; left: 0; top: 0; height: auto; will-change: transform, opacity; }
-.d-back { z-index: 1; } .d-glass { z-index: 2; } .d-ice { z-index: 3; } .d-empty { z-index: 4; } .d-splash { z-index: 5; } .d-front { z-index: 6; }
-.d-back, .d-front { transform-origin: 50% 60%; will-change: transform, opacity; }
+.dframe { position: absolute; left: 50%; top: 53%; height: var(--dfh); aspect-ratio: 928 / 1152; transform: translate(-50%, -50%); perspective: 1600px; z-index: 1; }
+.dframe > *, .d-side > * { position: absolute; }
+.d-full, .d-empty, .d-side, .d-open { inset: 0; width: 100%; height: 100%; }
+.d-full { z-index: 2; } .d-open { z-index: 3; } .d-empty { z-index: 5; } .d-side { z-index: 2; } .d-topview { z-index: 3; transform-origin: 50% 49.4%; opacity: 0; }
+.d-ice, .d-top { left: 0; top: 0; height: auto; will-change: transform, opacity; opacity: 0; }
+.d-ice { z-index: 4; }
+.d-open > .d-surf { position: absolute; border-radius: 50%; object-fit: cover; box-shadow: inset 0 6px 10px rgb(0 0 0 / .25); }
+.d-side img, .d-full { width: 100%; height: 100%; }
+.liquid { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 .drink .shadow { left: 32%; width: 36%; top: 85%; height: 4%; }
-/* name sits behind the glass, centred on its middle */
-.drink-name { position: absolute; left: 50%; top: calc(53% + .1 * var(--dfh)); translate: -50% -52%; white-space: nowrap; text-align: center;
+/* name sits behind the drink, centred on it */
+.drink-name { position: absolute; left: 50%; top: calc(53% + .05 * var(--dfh)); translate: -50% -52%; white-space: nowrap; text-align: center; z-index: 0;
   font-size: min(22svh, calc(170vw / 17)); line-height: .9; opacity: 0; }
-.replay { position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); translate: -50% 0; z-index: 9; color: #1f2b0c; --bg-in: #b9cc8e; }
+.cappu .drink-name { font-size: min(30svh, calc(170vw / 10)); color: #3a2111; }
+.replay { position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); translate: -50% 0; z-index: 9; color: inherit; --bg-in: transparent; }
+.cappu .replay { color: #3a2111; }
 @media (max-aspect-ratio: 4/5) {
   .drink { --dfh: min(78svh, 150vw); }
-  .drink-name { font-size: min(13svh, calc(185vw / 10)); top: 29%; } /* above the glass, the glass would hide most of two short lines */
+  .drink-name { font-size: min(13svh, calc(185vw / 10)); top: 27%; }
+  .cappu .drink-name { font-size: min(14svh, calc(170vw / 10)); top: 24%; }
   .drink-name span { display: block; }
 }
 

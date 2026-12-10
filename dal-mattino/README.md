@@ -24,7 +24,8 @@ Ein Doppelklick auf `index.html` funktioniert nicht, weil Browser JavaScript-Mod
 | Caffè, Matcha, Dolci | `data.js` → `caffe`, `matcha`, `dolci` |
 | Sortenbühne (Scroll-Übergang, Pfeile, Wischen, Autoplay), Sortenraster | `app.js` |
 | Eigene Seite pro Sorte (`sorte.html?s=pistazie`), Beschreibung aus `flavors[].text` | `sorte.html`, `sorte.js` |
-| Strawberry-Matcha-Animation (Glas füllt sich: Eis, Erdbeere, Milch, Matcha; Zeitplan oben in der Datei) | `matcha.js`, Bilder in `media/drinks/` |
+| Getränke-Animationen Cappuccino und Strawberry Matcha (Zeitpläne in den Szenen) | `drinks.js`, Bilder in `media/drinks/` |
+| Flüssigkeiten: Spritzer und Strahlen auf verformtem Gitter (WebGL2) | `liquid.js` |
 | Gestaltung | `style.css` |
 
 ### Bilder der Sorten
@@ -40,7 +41,12 @@ Die Startseite legt die Ebenen übereinander. Der Sortenname liegt hinter allen 
 
 ### Getränke
 
-`media/drinks/` enthält das fertige Glas (freigestellt, wird beim Füllen von unten aufgedeckt), die Zutaten hinten und vorne, die drei Strahlen (Erdbeere, Milch, Matcha) und einzelne Eiswürfel. Das leere Glas ist eine gezeichnete Kontur (SVG in `index.html`), weil es kein Foto davon gibt.
+In `media/drinks/` liegen freigestellte Einzelteile: Glas und Tassen, Spritzer (`splash-*`), Strahlen (`strahl-*`, Milch, Erdbeere und Matcha sind eingefärbte Kopien des Kaffeestrahls), Crema-Oberflächen, Toppings und Bohnen. Toppings, die im Foto vom Bildrand abgeschnitten waren, sind weggelassen.
+
+- Spritzer und Strahlen werden in `liquid.js` verformt: Wellen laufen durch, der Spritzer läuft in die Öffnung ab, der Strahl fällt, fliesst und reisst am Ende ab.
+- Die Eiswürfel fallen mit einer kleinen Physik-Simulation: Sie prallen ab, stossen sich und schwimmen auf.
+- Cappuccino: Die Oberfläche steigt in der Tassenöffnung (`surfAt` in `drinks.js`). Das Herz breitet sich von der Mitte aus. Dann übernimmt die Draufsicht genau an der Crema und kippt flach.
+- Das leere Matcha-Glas ist eine gezeichnete Kontur (SVG in `index.html`), weil es kein Foto davon gibt.
 
 Eine neue Sorte braucht ein Foto im gleichen Stil (zwei Kugeln mittig, einfarbiger Hintergrund, schwebende Zutaten). Das Foto wird freigestellt (z. B. mit rembg/BiRefNet), in die drei Ebenen zerlegt und dann in `data.js` eingetragen. `bg` und `box` werden aus dem Foto gemessen.
 

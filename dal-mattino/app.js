@@ -1,5 +1,5 @@
 import { site, flavors as allFlavors, takeaway, caffe, matcha, dolci, visible } from "./data.js";
-import { startMatcha } from "./matcha.js";
+import { startDrinks } from "./drinks.js";
 
 const F = visible(allFlavors);
 const N = F.length;
@@ -244,7 +244,7 @@ $(".grid").append(...F.map((f) => {
   return li;
 }));
 
-startMatcha($(".drink"));
+startDrinks();
 
 /* ---------- start ---------- */
 measure();
