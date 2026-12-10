@@ -1,4 +1,5 @@
-/* Drink stages: a cappuccino and a strawberry matcha are built up in front of the viewer.
+/* Drink stages: a cappuccino and a strawberry matcha are built up while the visitor scrolls (pinned stage,
+   scroll position = time, so scrolling back runs everything backwards).
    Positions are pixels of the source photos (frame 928 × 1152), scaled to the frame on screen.
    Liquids (splashes, streams) are drawn by liquid.js, everything else is plain images. */
 import { createLiquid } from "./liquid.js";
@@ -43,53 +44,49 @@ function pour(L, T, p, P) {
   }
 }
 
-/* ---------- stage runner: plays when the section comes into view, replay button, reduced motion ---------- */
+/* ---------- stage runner: the section is pinned; its scroll progress is the scene time ---------- */
 function stage(root, END, build) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const frame = root.querySelector(".dframe"), canvas = root.querySelector("canvas"), replay = root.querySelector(".replay");
+  const frame = root.querySelector(".dframe"), canvas = root.querySelector("canvas");
   let L = null;
   try { L = createLiquid(canvas); } catch (e) { console.warn(e); }
+  const none = { begin() {}, draw() {} };
   const P = { s: 1, ox: 0, oy: 0, x: (v) => P.ox + v * P.s, y: (v) => P.oy + v * P.s };
   const render = build(frame, P);
-  let t0 = 0, playing = false, shown = false, visible = false;
-  const draw = (T) => {
+  const measure = () => {
+    // frame and canvas sit in the same pinned box, so their offset only changes on resize
     const fr = frame.getBoundingClientRect(), rr = canvas.getBoundingClientRect();
     P.s = frame.offsetHeight / 1152;
-    P.ox = fr.left + fr.width / 2 - rr.left - 464 * P.s; // frame centre, ignoring its own scale animation
+    P.ox = fr.left + fr.width / 2 - rr.left - 464 * P.s;
     P.oy = fr.top + fr.height / 2 - rr.top - 576 * P.s;
-    L?.begin();
-    render(T, L || { draw() {} }, P);
   };
-  const loop = (now) => {
-    if (!visible) return;
-    let T = shown ? (now - t0) / 1000 : 0;
-    if (playing && T >= END) { playing = false; replay.hidden = false; }
-    if (reduce.matches) T = END;
-    draw(T);
-    if (!reduce.matches) requestAnimationFrame(loop);
+  let last = -1, queued = false;
+  const update = () => {
+    queued = false;
+    const r = root.getBoundingClientRect();
+    if (r.bottom < -50 || r.top > innerHeight + 50) return;
+    const p = clamp(-r.top / Math.max(1, r.height - innerHeight));
+    const T = reduce.matches ? END : clamp(p / 0.88) * END; // the last part of the scroll holds the finished drink
+    if (Math.abs(T - last) < 0.002) return;
+    last = T;
+    (L || none).begin();
+    render(T, L || none, P);
   };
-  const play = () => { t0 = performance.now(); playing = true; shown = true; replay.hidden = true; };
-  new IntersectionObserver(([e]) => {
-    const was = visible;
-    visible = e.isIntersecting;
-    if (visible && !shown && e.intersectionRatio > 0.45 && !reduce.matches) play();
-    if (visible && !was) requestAnimationFrame(loop);
-  }, { threshold: [0, 0.45] }).observe(root);
-  replay.addEventListener("click", play);
-  draw(reduce.matches ? END : 0);
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  addEventListener("scroll", ask, { passive: true });
+  addEventListener("resize", () => { measure(); last = -1; ask(); });
+  measure();
+  update();
 }
 
 /* ---------- ice: small rigid-body simulation, so the cubes tumble, knock into each other and float ---------- */
-function iceSim(cubes, level, walls, floor) {
-  const G = 5200, R = 37, dt = 1 / 240;
-  let st = null, simT = 0;
-  const reset = () => {
-    st = cubes.map((c) => ({ ...c, x: c.x0, y: -260, vx: c.vx0, vy: 0, a: c.a0, w: c.w0, on: false }));
-    simT = 0;
-  };
-  return (T) => {
-    if (!st || T < simT - 0.05) reset();
-    while (simT < T) {
+function iceSim(cubes, level, walls, floor, END) {
+  const G = 5200, R = 37, dt = 1 / 240, FPS = 60;
+  const st = cubes.map((c) => ({ ...c, x: c.x0, y: -260, vx: c.vx0, vy: 0, a: c.a0, w: c.w0, on: false }));
+  const frames = [];
+  let simT = 0;
+  for (let f = 0; f <= END * FPS; f++) {
+    while (simT < f / FPS) {
       simT += dt;
       const surf = level(simT);
       for (const c of st) {
@@ -122,8 +119,9 @@ function iceSim(cubes, level, walls, floor) {
         }
       }
     }
-    return st;
-  };
+    frames.push(st.map((c) => [c.x, c.y, c.a, c.on]));
+  }
+  return (T) => frames[Math.min(frames.length - 1, Math.max(0, Math.round(T * FPS)))];
 }
 
 /* ---------- toppings: each piece flies in on its own spiral and then floats ---------- */
@@ -159,10 +157,12 @@ function matchaScene(frame, root) {
   const LV = [[3.0, 4.1, BASE, 838], [5.1, 6.2, 838, 690], [7.2, 8.3, 690, 355]];
   const level = (T) => { let y = BASE; for (const [a, b, y0, y1] of LV) if (T > a) y = y0 + (y1 - y0) * io(span(T, a, b)); return y; };
 
-  const glass = img("strawberry-matcha-glas.webp", "d-full"); glass.style.zIndex = 2;
+  const glass = img("strawberry-matcha-glas.webp", "d-full");
+  const fillBox = document.createElement("div"); fillBox.className = "d-fill";
+  fillBox.append(glass);
   const empty = frame.querySelector(".d-empty");
   const shadow = frame.querySelector(".shadow");
-  frame.prepend(glass);
+  frame.prepend(fillBox);
   const cubes = [
     { src: "matcha-topping-3.webp", x0: 395, vx0: 60, t: 1.0, a0: 0.3, w0: 6 },
     { src: "matcha-topping-6.webp", x0: 520, vx0: -90, t: 1.25, a0: -0.6, w0: -8 },
@@ -170,7 +170,7 @@ function matchaScene(frame, root) {
     { src: "matcha-topping-6.webp", x0: 430, vx0: -40, t: 1.75, a0: 2.0, w0: -5 },
   ];
   const iceEls = cubes.map((c) => { const el = img(c.src, "d-ice"); el.style.zIndex = 4; frame.append(el); return el; });
-  const sim = iceSim(cubes, level, [338, 589], BASE);
+  const sim = iceSim(cubes, level, [338, 589], BASE, 10.4);
 
   const J = { s: [], st: [] };
   for (const n of ["erdbeere", "milch", "matcha"]) { J.s.push(img(`splash-${n}.webp`)); J.st.push(img(`strahl-${n}.webp`)); }
@@ -193,14 +193,10 @@ function matchaScene(frame, root) {
   return (T, L, P) => {
     const appear = out3(span(T, 0, 0.8));
     frame.style.opacity = appear;
-    frame.style.transform = `translate(-50%, calc(-50% + ${(1 - appear) * 40}px))`;
-    const y = level(T);
-    // filled glass revealed from the bottom with a moving surface
-    const moving = LV.some(([a, b]) => T > a && T < b + 0.4);
-    const amp = (moving ? 6 : 1.2) * (y < 380 ? 0 : 1);
-    const pts = [];
-    for (let i = 0; i <= 24; i++) pts.push(`${((300 + i * 13.75) / 928) * 100}% ${((y + Math.sin(i * 0.8 + T * 8) * amp) / 1152) * 100}%`);
-    glass.style.clipPath = `polygon(0% 100%, ${(300 / 928) * 100}% 100%, ${pts.join(", ")}, 100% 100%)`;
+    // filled glass revealed from the bottom: the box moves down, the photo inside moves back up
+    const yp = (level(T) / 1152) * 100;
+    fillBox.style.transform = `translateY(${yp}%)`;
+    glass.style.transform = `translateY(${-yp}%)`;
     empty.style.opacity = 1 - span(T, 8.0, 8.6);
     shadow.style.opacity = appear;
 
@@ -208,14 +204,14 @@ function matchaScene(frame, root) {
     st.forEach((c, k) => {
       const el = iceEls[k], size = 82 * P.s;
       el.style.width = `${size}px`;
-      el.style.opacity = c.on ? 1 - span(T, 8.0, 8.5) : 0;
-      el.style.transform = `translate(${c.x * P.s - size / 2}px, ${c.y * P.s - size / 2}px) rotate(${c.a}rad) scaleY(${0.88 + 0.12 * Math.cos(c.a * 1.7)})`;
+      el.style.opacity = c[3] ? 1 - span(T, 8.0, 8.5) : 0;
+      el.style.transform = `translate(${c[0] * P.s - size / 2}px, ${c[1] * P.s - size / 2}px) rotate(${c[2]}rad) scaleY(${0.88 + 0.12 * Math.cos(c[2] * 1.7)})`;
     });
     for (const p of pours) pour(L, T, { ...p, clip: () => ({ floor: P.y(level(T) + 10) }) }, P);
     tops(T, 8.5, P);
     const n = io(span(T, 9.1, 10.2));
     name.style.opacity = n;
-    name.style.letterSpacing = `${0.25 * (1 - n) - 0.02}em`;
+    name.style.transform = `scale(${1.08 - 0.08 * n})`;
   };
 }
 
@@ -262,15 +258,13 @@ function cappuccinoScene(frame, root) {
     // liquid surfaces inside the cup opening
     const f = fill(T), [cx, cy, rx, ry] = surfAt(f);
     const wob = (T > 2 && T < 3.6) || (T > 5.2 && T < 6.7) ? Math.sin(T * 11) * 0.012 : 0;
-    for (const el of [espresso, herz]) Object.assign(el.style, {
-      left: `${((cx - rx) / 928) * 100}%`, top: `${((cy - ry) / 1152) * 100}%`, width: `${(2 * rx / 928) * 100}%`, height: `${(2 * ry / 1152) * 100}%`,
-      transform: `scale(${1 + wob}, ${1 - wob})`,
-    });
+    const move = `translate(${(cx - 464) * P.s}px, ${(cy - 530) * P.s}px) scale(${(rx / 210) * (1 + wob)}, ${(ry / 109.2) * (1 - wob)})`;
+    espresso.style.transform = move;
     espresso.style.opacity = f > 0.005 ? 1 : 0;
-    // latte art: milk spreads from where the stream hits
+    // latte art: the milk heart grows from where the stream hits
     const h = io(span(T, 5.5, 6.6));
-    herz.style.opacity = h > 0 ? 1 : 0;
-    herz.style.maskImage = herz.style.webkitMaskImage = `radial-gradient(circle at 50% 52%, #000 ${h * 80}%, transparent ${h * 80 + 18}%)`;
+    herz.style.opacity = Math.min(1, h * 2.5);
+    herz.style.transform = `${move} scale(${0.25 + 0.75 * h})`;
 
     // camera rises over the cup: side photo hands over to the top view at the same crema, which then tilts flat
     const c = io(span(T, 7.0, 8.4)), hand = span(T, 6.95, 7.25);
@@ -283,7 +277,7 @@ function cappuccinoScene(frame, root) {
     kicker.style.color = mix("#ead7c3", "#3a2111", c);
     const n = io(span(T, 8.2, 9.3));
     name.style.opacity = n;
-    name.style.letterSpacing = `${0.25 * (1 - n) - 0.02}em`;
+    name.style.transform = `scale(${1.08 - 0.08 * n})`;
 
     const ell = [P.x(OPEN[0]), P.y(OPEN[1]), OPEN[2] * P.s, OPEN[3] * P.s];
     for (const p of pours) pour(L, T, { ...p, clip: () => ({ ell }) }, P);

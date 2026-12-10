@@ -71,7 +71,7 @@ const load = (k) => {
 $(".count").innerHTML = `<b>01</b> / ${pad(N)}`;
 
 /* ---------- scroll position ⇄ flavour index ---------- */
-const STEP = 80; // vh of scrolling per flavour change
+const STEP = 65; // vh of scrolling per flavour change
 let top0 = 0, span = 1;
 const measure = () => {
   stage.style.height = `calc(100svh + ${(N - 1) * STEP}vh)`;

@@ -20,9 +20,9 @@
     <a class="logo" href="#stage" aria-label="Dal Mattino, nach oben">Dal Mattino</a>
     <span class="draft" data-preview hidden>Entwurf</span>
     <nav aria-label="Hauptnavigation">
-      <a href="#sorten">Sorten</a>
+      <a href="#sorten">Gelato</a>
       <a href="#caffe">Caffè</a>
-      <a href="#dolci">Dolci</a>
+      <a href="#karte">Karte</a>
       <a href="#besuch">Besuch</a>
     </nav>
   </header>
@@ -66,15 +66,17 @@
     </section>
 
     <section class="drink cappu" id="caffe" data-drink="cappuccino" aria-labelledby="cap-h">
+      <div class="dpin">
       <p class="kicker">Caffè</p>
       <h2 class="drink-name" id="cap-h">Cappuccino</h2>
       <div class="dframe" aria-hidden="true"></div>
       <canvas class="liquid" aria-hidden="true"></canvas>
-      <button class="replay btn line" type="button" hidden>Nochmals ansehen</button>
       <p class="sr-only">Ein Cappuccino entsteht: Espresso fliesst in die Tasse, dann Milch mit Herz, zum Schluss der Blick von oben.</p>
+      </div>
     </section>
 
     <section class="drink matcha" id="matcha" data-drink="matcha" aria-labelledby="drink-h">
+      <div class="dpin">
       <p class="kicker">Matcha</p>
       <h2 class="drink-name" id="drink-h"><span>Strawberry</span> <span>Matcha</span></h2>
       <div class="dframe" aria-hidden="true">
@@ -86,24 +88,17 @@
         </svg>
       </div>
       <canvas class="liquid" aria-hidden="true"></canvas>
-      <button class="replay btn line" type="button" hidden>Nochmals ansehen</button>
       <p class="sr-only">Ein Glas Strawberry Matcha: Eiswürfel, Erdbeersaft, Milch und Matcha werden nacheinander eingefüllt.</p>
-    </section>
-
-    <section class="menu" aria-label="Karte Caffè und Matcha">
-      <div class="panel espresso">
-        <p class="eyebrow">Caffè</p>
-        <ul class="items" data-list="caffe"></ul>
-      </div>
-      <div class="panel matcha">
-        <p class="eyebrow">Matcha</p>
-        <ul class="items" data-list="matcha"></ul>
       </div>
     </section>
 
-    <section class="dolci" id="dolci" aria-labelledby="dolci-h">
-      <h2 id="dolci-h">Dolci</h2>
-      <ul class="items" data-list="dolci"></ul>
+    <section class="karte" id="karte" aria-labelledby="karte-h">
+      <h2 id="karte-h">Karte</h2>
+      <div class="cols3">
+        <div><p class="eyebrow">Caffè</p><ul class="items" data-list="caffe"></ul></div>
+        <div><p class="eyebrow">Matcha</p><ul class="items" data-list="matcha"></ul></div>
+        <div><p class="eyebrow">Dolci</p><ul class="items" data-list="dolci"></ul></div>
+      </div>
     </section>
 
     <section class="besuch" id="besuch" aria-labelledby="besuch-h">

@@ -21,10 +21,10 @@ Ein Doppelklick auf `index.html` funktioniert nicht, weil Browser JavaScript-Mod
 | Geschäftsdaten (Adresse, Route, Instagram, Öffnungszeiten, Ladenfoto), Vorschau ein/aus | `data.js` → `site` |
 | Sorten: Reihenfolge, Name, Satz, Hintergrund- und Schriftfarbe, Lage der Kugeln, freigegeben | `data.js` → `flavors` |
 | Gelato zum Mitnehmen (Grössen, Preise, Bestelllink) | `data.js` → `takeaway` |
-| Caffè, Matcha, Dolci | `data.js` → `caffe`, `matcha`, `dolci` |
+| Karte (Caffè, Matcha, Dolci in einem Abschnitt) | `data.js` → `caffe`, `matcha`, `dolci` |
 | Sortenbühne (Scroll-Übergang, Pfeile, Wischen, Autoplay), Sortenraster | `app.js` |
 | Eigene Seite pro Sorte (`sorte.html?s=pistazie`), Beschreibung aus `flavors[].text` | `sorte.html`, `sorte.js` |
-| Getränke-Animationen Cappuccino und Strawberry Matcha (Zeitpläne in den Szenen) | `drinks.js`, Bilder in `media/drinks/` |
+| Getränke-Animationen Cappuccino und Strawberry Matcha, gesteuert vom Scrollen (Zeitpläne in den Szenen, Scrolllänge `.drink` in `style.css`) | `drinks.js`, Bilder in `media/drinks/` |
 | Flüssigkeiten: Spritzer und Strahlen auf verformtem Gitter (WebGL2) | `liquid.js` |
 | Gestaltung | `style.css` |
 
@@ -44,7 +44,8 @@ Die Startseite legt die Ebenen übereinander. Der Sortenname liegt hinter allen 
 In `media/drinks/` liegen freigestellte Einzelteile: Glas und Tassen, Spritzer (`splash-*`), Strahlen (`strahl-*`, Milch, Erdbeere und Matcha sind eingefärbte Kopien des Kaffeestrahls), Crema-Oberflächen, Toppings und Bohnen. Toppings, die im Foto vom Bildrand abgeschnitten waren, sind weggelassen.
 
 - Spritzer und Strahlen werden in `liquid.js` verformt: Wellen laufen durch, der Spritzer läuft in die Öffnung ab, der Strahl fällt, fliesst und reisst am Ende ab.
-- Die Eiswürfel fallen mit einer kleinen Physik-Simulation: Sie prallen ab, stossen sich und schwimmen auf.
+- Die Eiswürfel fallen mit einer kleinen Physik-Simulation: Sie prallen ab, stossen sich und schwimmen auf. Sie wird beim Laden einmal berechnet, beim Scrollen nur nachgeschlagen.
+- Die Bühne bleibt stehen, solange man durch den Abschnitt scrollt: Scrollen ist die Zeit, rückwärts scrollen spult zurück.
 - Cappuccino: Die Oberfläche steigt in der Tassenöffnung (`surfAt` in `drinks.js`). Das Herz breitet sich von der Mitte aus. Dann übernimmt die Draufsicht genau an der Crema und kippt flach.
 - Das leere Matcha-Glas ist eine gezeichnete Kontur (SVG in `index.html`), weil es kein Foto davon gibt.
 
