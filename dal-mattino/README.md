@@ -25,7 +25,9 @@ Ein Doppelklick auf `index.html` funktioniert nicht, weil Browser JavaScript-Mod
 | Sortenbühne (Scroll-Übergang, Pfeile, Wischen, Autoplay), Sortenraster | `app.js` |
 | Eigene Seite pro Sorte (`sorte.html?s=pistazie`), Beschreibung aus `flavors[].text` | `sorte.html`, `sorte.js` |
 | Getränke-Animationen Cappuccino und Strawberry Matcha, gesteuert vom Scrollen (Zeitpläne in den Szenen, Scrolllänge `.drink` in `style.css`) | `drinks.js`, Bilder in `media/drinks/` |
-| Flüssigkeiten: Spritzer und Strahlen auf verformtem Gitter (WebGL2) | `liquid.js` |
+| Flüssigkeiten: Flüssigkeitsstränge, Tropfen, Glasfüllung, Dampf (WebGL2) | `fluid.js` |
+| Logo (Dalmatiner, nimmt die Textfarbe an), Favicon | `media/logo.svg` |
+| Abschnitt «Unterwegs» mit dem Kaffee-Velo | `index.html`, Foto `media/velo.webp` |
 | Gestaltung | `style.css` |
 
 ### Bilder der Sorten
@@ -41,13 +43,14 @@ Die Startseite legt die Ebenen übereinander. Der Sortenname liegt hinter allen 
 
 ### Getränke
 
-In `media/drinks/` liegen freigestellte Einzelteile: Glas und Tassen, Spritzer (`splash-*`), Strahlen (`strahl-*`, Milch, Erdbeere und Matcha sind eingefärbte Kopien des Kaffeestrahls), Crema-Oberflächen, Toppings und Bohnen. Toppings, die im Foto vom Bildrand abgeschnitten waren, sind weggelassen.
+In `media/drinks/` liegen freigestellte Einzelteile: volles und leeres Glas (`glas-leer.webp` ist aus dem vollen Glas abgeleitet), Tassen, Crema-Oberflächen, Eiswürfel (`eis-*`, aus dem Eiswürfel-Foto), Toppings und Bohnen.
 
-- Spritzer und Strahlen werden in `liquid.js` verformt: Wellen laufen durch, der Spritzer läuft in die Öffnung ab, der Strahl fällt, fliesst und reisst am Ende ab.
-- Die Eiswürfel fallen mit einer kleinen Physik-Simulation: Sie prallen ab, stossen sich und schwimmen auf. Sie wird beim Laden einmal berechnet, beim Scrollen nur nachgeschlagen.
-- Die Bühne bleibt stehen, solange man durch den Abschnitt scrollt: Scrollen ist die Zeit, rückwärts scrollen spult zurück.
-- Cappuccino: Die Oberfläche steigt in der Tassenöffnung (`surfAt` in `drinks.js`). Das Herz breitet sich von der Mitte aus. Dann übernimmt die Draufsicht genau an der Crema und kippt flach.
-- Das leere Matcha-Glas ist eine gezeichnete Kontur (SVG in `index.html`), weil es kein Foto davon gibt.
+- Die Flüssigkeiten sind keine Bilder: `fluid.js` zeichnet sie als glänzende Stränge (eine Kette von Kapseln mit Tiefe), die sich in 3D um Glas oder Tasse winden, vorne eine aufreissende Kante haben, Tropfen abwerfen und dann durch die Öffnung hineinfliessen. Material pro Flüssigkeit (Farbe dick/dünn, Glanz, Kerne, Matcha-Korn, Milch-Streuung) steht in `MAT` in `drinks.js`.
+- Im Glas steigt der Pegel mit Wellen und Verwirbelung; die neue Flüssigkeit sinkt in Schlieren in die Schicht darunter (Milch in die Erdbeere, Matcha in die Milch). Die Farben dafür stammen aus dem Foto des fertigen Glases.
+- Die Eiswürfel fallen mit einer kleinen Physik-Simulation: Sie prallen ab, stossen sich und schwimmen auf. Unter der Oberfläche nehmen sie die Farbe der Flüssigkeit an. Die Simulation wird beim Laden einmal berechnet, beim Scrollen nur nachgeschlagen.
+- Die Bühne bleibt stehen, solange man durch den Abschnitt scrollt: Scrollen ist die Zeit, rückwärts scrollen spult zurück. Die Zeit folgt dem Scrollen mit etwas Trägheit, damit es fliesst.
+- Cappuccino: Die Oberfläche steigt in der Tassenöffnung (`surfAt` in `drinks.js`). Das Herz breitet sich von der Mitte aus, dann steigt Dampf auf. Danach übernimmt die Draufsicht genau an der Crema und kippt flach.
+- Ohne WebGL2 zeigt die Matcha-Bühne das fertige Glas, die Cappuccino-Bühne läuft ohne Flüssigkeitsstränge.
 
 Eine neue Sorte braucht ein Foto im gleichen Stil (zwei Kugeln mittig, einfarbiger Hintergrund, schwebende Zutaten). Das Foto wird freigestellt (z. B. mit rembg/BiRefNet), in die drei Ebenen zerlegt und dann in `data.js` eingetragen. `bg` und `box` werden aus dem Foto gemessen.
 

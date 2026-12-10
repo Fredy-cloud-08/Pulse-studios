@@ -28,12 +28,15 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; line-height
 .top { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; gap: 14px;
   padding: calc(14px + env(safe-area-inset-top)) clamp(18px, 4vw, 40px) 14px; color: var(--ink); transition: background-color .3s, color .3s; }
 .top.solid { background: rgb(247 243 236 / .88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: var(--espresso); }
-.logo { font: 400 26px/1 var(--serif); text-decoration: none; }
+.logo { font: 400 26px/1 var(--serif); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+/* the Dalmatian mark takes the colour of the text around it */
+.mark { width: 34px; height: 34px; flex: none; background: currentColor;
+  -webkit-mask: url(media/logo.svg) center / contain no-repeat; mask: url(media/logo.svg) center / contain no-repeat; }
 .draft { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border: 1px solid currentColor; border-radius: 99px; padding: 2px 8px; opacity: .7; }
 .top nav { margin-left: auto; display: flex; gap: clamp(14px, 2.4vw, 28px); font-size: 15px; }
 .top nav a { text-decoration: none; padding: 6px 0; }
 .top nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
-@media (max-width: 560px) { .top nav a:nth-child(2), .top nav a:nth-child(3) { display: none; } }
+@media (max-width: 560px) { .top nav a:nth-child(3), .top nav a:nth-child(4) { display: none; } .logo .word { display: none; } .logo .mark { width: 38px; height: 38px; } }
 
 /* ---------- hero stage ---------- */
 .stage { position: relative; height: 100svh; /* JS sets the scroll length */ }
@@ -115,6 +118,16 @@ section h2 { font-size: clamp(52px, 9vw, 120px); }
 
 .foot { padding: 32px clamp(18px, 5vw, 64px) calc(32px + env(safe-area-inset-bottom)); font-size: 13px; background: var(--espresso); color: #d9cabb; }
 .foot p { margin: 4px 0; }
+.foot .mark { display: block; width: 52px; height: 52px; margin-bottom: 16px; }
+
+/* ---------- unterwegs: the coffee bike ---------- */
+.unterwegs { background: #f0e2cc; color: #3a2414; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.unterwegs h2 { font-size: clamp(44px, 6.4vw, 92px); margin-bottom: 24px; }
+.unterwegs h2 em { display: block; }
+.u-copy p:not(.eyebrow) { max-width: 36ch; font-size: 18px; margin: 0; }
+.u-photo { margin: 0; border-radius: 22px; overflow: hidden; }
+.u-photo img { width: 100%; height: auto; }
+@media (max-width: 760px) { .unterwegs { grid-template-columns: minmax(0, 1fr); } }
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 /* photo edges: ingredients cut by the original frame fade out instead of ending in a hard line */
@@ -130,16 +143,17 @@ section h2 { font-size: clamp(52px, 9vw, 120px); }
 .drink.cappu { --c1: #5a3a26; --c2: #1c110a; --k: #3a2111; }
 .drink .kicker { top: calc(env(safe-area-inset-top) + 74px); }
 .dframe { position: absolute; left: 50%; top: 53%; height: var(--dfh); aspect-ratio: 928 / 1152; transform: translate(-50%, -50%); perspective: 1600px; z-index: 1; }
-.dframe > *, .d-side > *, .d-fill > * { position: absolute; }
-.d-full, .d-empty, .d-side, .d-open, .d-fill { inset: 0; width: 100%; height: 100%; }
-.d-fill { z-index: 2; overflow: hidden; will-change: transform; } .d-fill > img { will-change: transform; }
-.d-full { z-index: 2; } .d-open { z-index: 3; } .d-empty { z-index: 5; } .d-side { z-index: 2; } .d-topview { z-index: 3; transform-origin: 50% 49.4%; opacity: 0; }
-.d-ice, .d-top { left: 0; top: 0; height: auto; will-change: transform, opacity; opacity: 0; }
-.d-ice { z-index: 4; }
+.dframe > *, .d-side > * { position: absolute; }
+.d-full, .d-side, .d-open { inset: 0; width: 100%; height: 100%; }
+.d-full { z-index: 2; } .d-open { z-index: 3; } .d-side { z-index: 2; } .d-topview { z-index: 3; transform-origin: 50% 49.4%; opacity: 0; }
+.d-top { left: 0; top: 0; height: auto; will-change: transform, opacity; opacity: 0; }
 /* full-cup surface box; drinks.js moves and scales it down to the current level */
 .d-open > .d-surf { position: absolute; left: 27.37%; top: 36.53%; width: 45.26%; height: 18.96%; border-radius: 50%; object-fit: cover; opacity: 0; will-change: transform; }
 .d-side img, .d-full { width: 100%; height: 100%; }
-.liquid { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+/* liquid layers (fluid.js): one behind the glass or cup, one in front; each covers the whole screen */
+.dframe > .liquid { left: calc(50% - 50vw); top: calc(50% - 53svh); width: 100vw; height: 100svh; pointer-events: none; }
+.liquid.back { z-index: 1; } .liquid.front { z-index: 4; }
+.d-fallback { display: none; } .no-gl .d-fallback { display: block; }
 .drink .shadow { left: 32%; width: 36%; top: 85%; height: 4%; }
 /* name sits behind the drink, centred on it */
 .drink-name { position: absolute; left: 50%; top: calc(53% + .05 * var(--dfh)); translate: -50% -52%; white-space: nowrap; text-align: center; z-index: 0;

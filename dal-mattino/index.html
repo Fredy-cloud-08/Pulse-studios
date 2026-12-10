@@ -7,6 +7,7 @@
   <title>Dal Mattino · Gelato, caffè e dolci · Luzern</title>
   <meta name="description" content="Dal Mattino an der Hirschmattstrasse 28 in Luzern: Gelato, Caffè und Dolci.">
   <meta name="theme-color" content="#d5deac">
+  <link rel="icon" href="media/logo.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/instrumentserif-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/dmsans-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/pistazie-kugeln.webp" as="image">
@@ -17,12 +18,13 @@
   <a class="skip" href="#sorten">Zu den Sorten springen</a>
 
   <header class="top" id="top">
-    <a class="logo" href="#stage" aria-label="Dal Mattino, nach oben">Dal Mattino</a>
+    <a class="logo" href="#stage" aria-label="Dal Mattino, nach oben"><span class="mark" aria-hidden="true"></span><span class="word">Dal Mattino</span></a>
     <span class="draft" data-preview hidden>Entwurf</span>
     <nav aria-label="Hauptnavigation">
       <a href="#sorten">Gelato</a>
       <a href="#caffe">Caffè</a>
       <a href="#karte">Karte</a>
+      <a href="#unterwegs">Unterwegs</a>
       <a href="#besuch">Besuch</a>
     </nav>
   </header>
@@ -69,8 +71,7 @@
       <div class="dpin">
       <p class="kicker">Caffè</p>
       <h2 class="drink-name" id="cap-h">Cappuccino</h2>
-      <div class="dframe" aria-hidden="true"></div>
-      <canvas class="liquid" aria-hidden="true"></canvas>
+      <div class="dframe" aria-hidden="true"><canvas class="liquid back"></canvas><canvas class="liquid front"></canvas></div>
       <p class="sr-only">Ein Cappuccino entsteht: Espresso fliesst in die Tasse, dann Milch mit Herz, zum Schluss der Blick von oben.</p>
       </div>
     </section>
@@ -80,14 +81,8 @@
       <p class="kicker">Matcha</p>
       <h2 class="drink-name" id="drink-h"><span>Strawberry</span> <span>Matcha</span></h2>
       <div class="dframe" aria-hidden="true">
-        <div class="shadow"></div>
-        <svg class="d-empty" viewBox="0 0 928 1152">
-          <defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".12" stop-color="#fff" stop-opacity=".08"/><stop offset=".8" stop-color="#fff" stop-opacity=".04"/><stop offset=".95" stop-color="#fff" stop-opacity=".35"/></linearGradient></defs>
-          <path d="M319 406 L333 958 L592 958 L608 406" fill="url(#gl)" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
-          <ellipse cx="463.5" cy="406" rx="144.5" ry="7" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3"/>
-        </svg>
+        <div class="shadow"></div><canvas class="liquid back"></canvas><canvas class="liquid front"></canvas>
       </div>
-      <canvas class="liquid" aria-hidden="true"></canvas>
       <p class="sr-only">Ein Glas Strawberry Matcha: Eiswürfel, Erdbeersaft, Milch und Matcha werden nacheinander eingefüllt.</p>
       </div>
     </section>
@@ -99,6 +94,15 @@
         <div><p class="eyebrow">Matcha</p><ul class="items" data-list="matcha"></ul></div>
         <div><p class="eyebrow">Dolci</p><ul class="items" data-list="dolci"></ul></div>
       </div>
+    </section>
+
+    <section class="unterwegs" id="unterwegs" aria-labelledby="unterwegs-h">
+      <div class="u-copy">
+        <p class="eyebrow">Unterwegs</p>
+        <h2 id="unterwegs-h">Espresso Mattino, <em>auf drei Rädern.</em></h2>
+        <p>Dal Mattino ist auch mobil: mit dem Kaffee-Velo und Coffee to go. Wo es gerade steht, steht auf <a data-insta target="_blank" rel="noopener">Instagram</a>.</p>
+      </div>
+      <figure class="u-photo"><img src="media/velo.webp" width="1156" height="915" loading="lazy" decoding="async" alt="Das Kaffee-Velo «Espresso Mattino» mit Kaffeemaschine, Mühle und Becher, daneben eine Tafel «Coffee to go», vor einer sonnigen Hauswand."></figure>
     </section>
 
     <section class="besuch" id="besuch" aria-labelledby="besuch-h">
@@ -124,6 +128,7 @@
   </main>
 
   <footer class="foot">
+    <span class="mark" aria-hidden="true"></span>
     <p>Dal Mattino · Hirschmattstrasse 28 · 6003 Luzern</p>
     <p data-preview hidden>Website-Entwurf von PULSE social studio. Die Glace-Bilder sind KI-Beispielbilder, keine Aufnahmen des Lokals.</p>
   </footer>
