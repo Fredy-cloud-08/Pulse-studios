@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dal Mattino · Gelato, caffè e dolci · Luzern</title>
+<meta name="description" content="Gelateria Dal Mattino an der Hirschmattstrasse 28 in Luzern: Gelato, Caffè, Matcha und Dolci.">
+<meta name="robots" content="noindex, nofollow"><!-- Kundenentwurf: nicht indexieren -->
+<meta name="theme-color" content="#f4efe6">
+<link rel="preload" href="fonts/instrumentserif-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#gelato">Zum Inhalt</a>
+<div class="draft" id="draft" hidden>Entwurf von PULSE social studio · Vorschau mit Beispielinhalten und gerechneten Bildern</div>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="Dal Mattino, zum Anfang">Dal Mattino</a>
+  <nav aria-label="Hauptnavigation"><a href="#gelato">Gelato</a><a href="#caffe">Caffè &amp; Matcha</a><a href="#dolci">Dolci</a><a href="#besuch">Besuch</a></nav>
+</header>
+
+<main>
+<!-- 1 · Hero: gelato close-up; on large screens a spatula sweeps through it and opens the view into the counter -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero-stage">
+    <div class="hero-behind" aria-hidden="true"><p class="kicker">La vetrina</p><p class="behind-line">Ein Blick<br><em>hinter die Scheibe.</em></p></div>
+    <canvas class="hero-cv" id="hero-cv" aria-hidden="true"></canvas>
+    <div class="hero-copy" id="hero-copy">
+      <h1 id="hero-title">Dal Mattino</h1>
+      <p class="sub">Gelato, caffè e dolci · Luzern</p>
+      <p class="actions"><a class="btn" href="#gelato">Eissorten entdecken</a><a class="btn ghost" id="route-hero" href="#besuch" target="_blank" rel="noopener">Route öffnen</a></p>
+    </div>
+    <p class="render-note" id="hero-note" hidden>Vorschau-Rendering</p>
+  </div>
+</section>
+
+<!-- 2 · Gelato: the counter -->
+<section class="gelato" id="gelato" aria-labelledby="g-title">
+  <div class="sec-head">
+    <p class="kicker">Gelato</p>
+    <h2 id="g-title">Die Vitrine</h2>
+    <p class="note" id="g-note" hidden>Beispielauswahl für den Entwurf. Die echten Sorten ergänzt der Betrieb.</p>
+  </div>
+  <div class="counter">
+    <ul class="tubs" id="tubs" aria-label="Eissorten"></ul>
+    <div class="glass" aria-hidden="true"></div>
+  </div>
+  <div class="tub-nav">
+    <button class="arrow" id="tub-prev" aria-label="Vorherige Sorten">←</button>
+    <span class="count" id="tub-count" aria-live="polite">01 / 06</span>
+    <button class="arrow" id="tub-next" aria-label="Nächste Sorten">→</button>
+  </div>
+
+  <div class="takeaway" aria-labelledby="ta-title">
+    <h3 id="ta-title">Gelato zum Mitnehmen</h3>
+    <ul class="boxes" id="boxes"></ul>
+    <p class="note" id="ta-note"></p>
+  </div>
+</section>
+
+<dialog class="detail" id="detail" aria-labelledby="d-name">
+  <div class="d-media" id="d-media"></div>
+  <div class="d-text">
+    <p class="kicker" id="d-count"></p>
+    <h3 id="d-name"></h3>
+    <p class="d-line" id="d-line"></p>
+    <p class="d-tags" id="d-tags"></p>
+    <p class="note" id="d-note" hidden>Beispielsorte</p>
+    <div class="d-nav">
+      <button class="arrow" id="d-prev" aria-label="Vorherige Sorte">←</button>
+      <button class="arrow" id="d-next" aria-label="Nächste Sorte">→</button>
+    </div>
+  </div>
+  <button class="close" id="d-close" aria-label="Schliessen">×</button>
+</dialog>
+
+<!-- 3 · Caffè & Matcha: the preparation, scrubbed by scroll on large screens, played by button on phones -->
+<section class="caffe" id="caffe" aria-labelledby="c-title" data-mode="cappuccino">
+  <div class="c-stage" id="c-stage">
+    <div class="c-head">
+      <p class="kicker">Caffè &amp; Matcha</p>
+      <h2 id="c-title">Was darf’s sein?</h2>
+      <div class="switch" role="group" aria-label="Getränk wählen">
+        <button aria-pressed="true" data-drink="cappuccino">Cappuccino</button><button aria-pressed="false" data-drink="matcha">Iced Matcha</button>
+      </div>
+    </div>
+    <div class="c-scene">
+      <img class="c-poster" id="c-poster" alt="" hidden>
+      <video class="c-video" id="c-video" muted playsinline preload="none" hidden></video>
+      <canvas class="c-cv" id="c-cv" aria-hidden="true"></canvas>
+      <p class="c-word" id="c-word" aria-live="polite"></p>
+    </div>
+    <div class="c-foot">
+      <button class="btn small" id="c-play">Zubereitung ansehen</button>
+      <span class="c-bar" aria-hidden="true"><i id="c-prog"></i></span>
+      <a class="skiplink" href="#karte">Zur Karte ↓</a>
+    </div>
+    <p class="render-note">Vorschau-Rendering</p>
+  </div>
+</section>
+<section class="karte" id="karte" aria-labelledby="k-title">
+  <h3 id="k-title">Caffè &amp; Matcha</h3>
+  <ul class="menu" id="menu"></ul>
+</section>
+
+<!-- 4 · Dolci: one big picture, a typographic list -->
+<section class="dolci" id="dolci" aria-labelledby="dl-title">
+  <figure class="dl-fig"><div class="dl-media" id="dl-media"></div><figcaption class="render-note" id="dl-note">Vorschau-Rendering</figcaption></figure>
+  <div class="dl-text">
+    <p class="kicker">Dolci</p>
+    <h2 id="dl-title">Etwas Süsses dazu</h2>
+    <ul class="dl-list" id="dl-list"></ul>
+  </div>
+</section>
+
+<!-- 5 · Visit -->
+<section class="besuch" id="besuch" aria-labelledby="b-title">
+  <figure class="front" id="front" hidden></figure>
+  <h2 id="b-title">Bis bald an der<br><em>Hirschmattstrasse.</em></h2>
+  <address id="addr"></address>
+  <div id="hours"></div>
+  <p class="actions"><a class="btn" id="route" target="_blank" rel="noopener">Route in Google Maps</a><a class="btn ghost" id="insta" target="_blank" rel="noopener">Instagram</a></p>
+</section>
+</main>
+
+<footer class="foot"><span>Dal Mattino · Luzern</span><span>Entwurf: PULSE social studio</span></footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
