@@ -226,7 +226,12 @@ setInterval(() => {
   if (reduce.matches || tw || document.hidden) return;
   if (performance.now() - lastInput < 6000 || !inHero() || scrollY < top0 - 2) return;
   const k = Math.round(posF());
-  if (k < N - 1) { go(k + 1); lastInput = performance.now() + tw?.dur; }
+  if (k < N - 1) { go(k + 1); lastInput = performance.now() + tw?.dur; return; }
+  // after the last flavour: fade out, start again at the first one, fade in
+  lastInput = performance.now() + 1500;
+  pin.style.transition = "opacity .4s";
+  pin.style.opacity = 0;
+  setTimeout(() => { jump(yFor(0)); pin.style.opacity = 1; }, 400);
 }, 400);
 
 /* ---------- alle Sorten: each card opens its own page ---------- */

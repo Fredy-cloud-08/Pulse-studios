@@ -137,15 +137,19 @@ section h2 { font-size: clamp(52px, 9vw, 120px); }
 
 /* ---------- matcha film (drinks.js): pinned while its scroll plays the frames ---------- */
 .drink { position: relative; height: calc(100svh + 300vh); padding: 0 !important; color: #1f2b0c; }
-.dpin { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #8fa56b; }
+.dpin { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; padding-top: 56px; }
+/* the film sits in a card with room around it; landscape shows the whole frame, portrait the middle of it */
+.film-card { position: relative; overflow: hidden; border-radius: 24px; background: #8fa56b; container-type: size;
+  height: min(78svh, 94vw * 825 / 1440); aspect-ratio: 1440 / 825; }
 .film, .cut { position: absolute; inset: 0; width: 100%; height: 100%; }
 .film { z-index: 0; }
 .cut { z-index: 2; object-fit: cover; opacity: 0; pointer-events: none; }
 /* the name sits behind the glass, in the same type as the flavour names */
-.drink-name { position: absolute; left: 50%; top: 58%; translate: -50% -50%; z-index: 1; white-space: nowrap; text-align: center;
-  font-size: min(22svh, calc(170vw / 17)); line-height: .9; opacity: 0; will-change: transform, opacity; }
-@media (max-aspect-ratio: 4/5) {
-  .drink-name { font-size: min(13svh, calc(185vw / 10)); top: 23%; }
+.drink-name { position: absolute; left: 50%; top: 57%; translate: -50% -50%; z-index: 1; white-space: nowrap; text-align: center;
+  font-size: 13.2cqw; line-height: .88; opacity: 0; will-change: transform, opacity; }
+@media (max-aspect-ratio: 1/1) {
+  .film-card { aspect-ratio: auto; width: 92vw; height: min(74svh, 128vw); }
+  .drink-name { font-size: 21cqw; top: 27%; }
   .drink-name span { display: block; }
 }
 

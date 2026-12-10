@@ -42,7 +42,7 @@ Die Startseite legt die Ebenen übereinander. Der Sortenname liegt hinter allen 
 
 ### Strawberry Matcha
 
-`media/matcha/000.webp` bis `153.webp` sind die Bilder des OpenArt-Clips (15 Bilder pro Sekunde, 1256 × 720). Die zwei harten Schnitte im Clip sind beim Erstellen geglättet: Nach dem ersten Schnitt ist die weitere Einstellung so vergrössert, dass das Glas gleich gross bleibt, und zoomt dann langsam zurück; beide Schnitte sind kurz überblendet. Die letzte Einstellung des Clips mit eingebrannter Schrift ist weggelassen.
+`media/matcha/000.webp` bis `306.webp` sind die Bilder des OpenArt-Clips (30 Bilder pro Sekunde, mit Lanczos auf 1440 × 825 vergrössert und leicht nachgeschärft). Sie laden erst, wenn man in die Nähe des Abschnitts scrollt. Die zwei harten Schnitte im Clip sind beim Erstellen geglättet: Nach dem ersten Schnitt ist die weitere Einstellung so vergrössert, dass das Glas gleich gross bleibt, und zoomt dann langsam zurück; beide Schnitte sind kurz überblendet. Die letzte Einstellung des Clips mit eingebrannter Schrift ist weggelassen.
 
 - Beim Scrollen durch den Abschnitt zeigt `drinks.js` das passende Bild auf einer Leinwand (wie `object-fit: cover`). Rückwärts scrollen spult zurück.
 - Am Ende erscheint der Name in der Schrift der Sortennamen hinter dem Glas: `glas.webp` ist das Glas aus dem letzten Bild, freigestellt, und liegt über dem Namen.
