@@ -65,8 +65,30 @@
       <p class="takeaway"></p>
     </section>
 
-    <section class="menu" id="caffe" aria-labelledby="caffe-h">
-      <h2 id="caffe-h" class="sr-only">Caffè und Matcha</h2>
+    <section class="drink" id="caffe" aria-labelledby="drink-h">
+      <p class="kicker">Caffè &amp; Matcha</p>
+      <h2 class="drink-name" id="drink-h"><span>Strawberry</span> <span>Matcha</span></h2>
+      <div class="dframe" aria-hidden="true">
+        <div class="shadow"></div>
+        <img class="d-back" src="media/drinks/strawberry-matcha-hinten.webp" alt="">
+        <img class="d-glass" src="media/drinks/strawberry-matcha-glas.webp" alt="">
+        <img class="d-ice" src="media/drinks/eis-1.webp" alt=""><img class="d-ice" src="media/drinks/eis-2.webp" alt="">
+        <img class="d-ice" src="media/drinks/eis-5.webp" alt=""><img class="d-ice" src="media/drinks/eis-7.webp" alt="">
+        <svg class="d-empty" viewBox="0 0 928 1152">
+          <defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".12" stop-color="#fff" stop-opacity=".08"/><stop offset=".8" stop-color="#fff" stop-opacity=".04"/><stop offset=".95" stop-color="#fff" stop-opacity=".35"/></linearGradient></defs>
+          <path d="M319 406 L333 958 L592 958 L608 406" fill="url(#gl)" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
+          <ellipse cx="463.5" cy="406" rx="144.5" ry="7" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3"/>
+        </svg>
+        <img class="d-splash" data-from="-0.85,0.1,-50" src="media/drinks/strahl-erdbeere.webp" alt="">
+        <img class="d-splash" data-from="0.85,0.05,45" src="media/drinks/strahl-milch.webp" alt="">
+        <img class="d-splash" data-from="-0.1,-0.5,-20" src="media/drinks/strahl-matcha.webp" alt="">
+        <img class="d-front" src="media/drinks/strawberry-matcha-vorne.webp" alt="">
+      </div>
+      <button class="replay btn line" type="button" hidden>Nochmals ansehen</button>
+      <p class="sr-only">Ein Glas Strawberry Matcha: Eiswürfel, Erdbeersaft, Milch und Matcha werden nacheinander eingefüllt.</p>
+    </section>
+
+    <section class="menu" aria-label="Karte Caffè und Matcha">
       <div class="panel espresso">
         <p class="eyebrow">Caffè</p>
         <ul class="items" data-list="caffe"></ul>
@@ -109,19 +131,5 @@
     <p data-preview hidden>Website-Entwurf von PULSE social studio. Die Glace-Bilder sind KI-Beispielbilder, keine Aufnahmen des Lokals.</p>
   </footer>
 
-  <dialog class="detail" aria-labelledby="detail-name">
-    <form method="dialog"><button class="close" aria-label="Schliessen">×</button></form>
-    <img alt="" width="928" height="1152">
-    <div class="text">
-      <p class="eyebrow"><span class="pos"></span> / 09</p>
-      <h3 id="detail-name"></h3>
-      <p class="line"></p>
-      <p class="note" data-preview hidden>Beispielbild. Zutaten und Allergene gibt der Betrieb an.</p>
-      <div class="pager">
-        <button type="button" class="d-prev" aria-label="Vorherige Sorte">←</button>
-        <button type="button" class="d-next" aria-label="Nächste Sorte">→</button>
-      </div>
-    </div>
-  </dialog>
 </body>
 </html>

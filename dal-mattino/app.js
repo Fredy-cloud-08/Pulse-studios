@@ -1,4 +1,5 @@
 import { site, flavors as allFlavors, takeaway, caffe, matcha, dolci, visible } from "./data.js";
+import { startMatcha } from "./matcha.js";
 
 const F = visible(allFlavors);
 const N = F.length;
@@ -68,7 +69,6 @@ const load = (k) => {
   for (const el of [layers[k].scoops, layers[k].far, layers[k].near]) if (!el.src) el.src = el.dataset.src;
 };
 $(".count").innerHTML = `<b>01</b> / ${pad(N)}`;
-$(".detail .eyebrow").innerHTML = `<span class="pos"></span> / ${pad(N)}`;
 
 /* ---------- scroll position ⇄ flavour index ---------- */
 const STEP = 80; // vh of scrolling per flavour change
@@ -158,16 +158,17 @@ const target = () => (tw ? tw.k : Math.round(posF()));
 function go(k) {
   k = clamp(k, 0, N - 1);
   const y = yFor(k);
-  if (reduce.matches || Math.abs(y - scrollY) < 1) { tw = null; scrollTo({ top: y, behavior: "instant" }); return; }
+  if (reduce.matches || Math.abs(y - scrollY) < 1) { tw = null; jump(y); return; }
   tw = { k, y0: scrollY, y, t0: performance.now(), dur: 900 + Math.min(700, Math.abs(y - scrollY) * 0.15) };
 }
+const jump = (y) => { const h = document.documentElement.style; h.scrollBehavior = "auto"; scrollTo(0, y); h.scrollBehavior = ""; };
 const userInput = () => { lastInput = performance.now(); tw = null; };
 
 function loop(now) {
   if (tw) {
     const p = clamp((now - tw.t0) / tw.dur);
     const e = p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
-    scrollTo({ top: tw.y0 + (tw.y - tw.y0) * e, behavior: "instant" });
+    jump(tw.y0 + (tw.y - tw.y0) * e);
     if (p >= 1) tw = null;
   }
   if (scrollY !== lastY) {
@@ -201,14 +202,14 @@ let sx = 0, sy = 0;
 addEventListener("touchend", (e) => {
   touching = false;
   const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-  if (dlg.open) { if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) show(cur - Math.sign(dx)); return; }
-  if (inHero() && scrollY >= top0 - 2 && Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(target() - Math.sign(dx));
+  // the scoops leave to the right, so a swipe to the right brings the next flavour: the motion follows the finger
+  if (inHero() && scrollY >= top0 - 2 && Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(target() + Math.sign(dx));
   else window.dispatchEvent(new Event("scroll")); // re-arm the snap after a lifted finger
 }, { passive: true });
 
 addEventListener("keydown", (e) => {
   userInput();
-  if (dlg.open || e.altKey || e.metaKey || e.ctrlKey || !inHero() || scrollY < top0 - 2) return;
+  if (e.altKey || e.metaKey || e.ctrlKey || !inHero() || scrollY < top0 - 2) return;
   const k = target();
   const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
   if (!step) return;
@@ -222,45 +223,28 @@ $(".arrow.next").addEventListener("click", () => go(target() + 1));
 
 // autoplay: after 6 s without input, only while the stage is on screen
 setInterval(() => {
-  if (reduce.matches || tw || dlg.open || document.hidden) return;
+  if (reduce.matches || tw || document.hidden) return;
   if (performance.now() - lastInput < 6000 || !inHero() || scrollY < top0 - 2) return;
   const k = Math.round(posF());
   if (k < N - 1) { go(k + 1); lastInput = performance.now() + tw?.dur; }
 }, 400);
 
-/* ---------- alle Sorten + detail ---------- */
-const dlg = $(".detail");
-let cur = 0;
-$(".grid").append(...F.map((f, k) => {
+/* ---------- alle Sorten: each card opens its own page ---------- */
+$(".grid").append(...F.map((f) => {
   const li = document.createElement("li");
-  const btn = Object.assign(document.createElement("button"), { className: "card", type: "button" });
-  btn.style.setProperty("--c", f.bg[0]);
-  btn.style.setProperty("--k", f.ink);
-  btn.append(
-    Object.assign(document.createElement("img"), { src: `media/${f.id}.webp`, alt: alt(f), loading: "lazy", width: 928, height: 1152 }),
+  const a = Object.assign(document.createElement("a"), { className: "card", href: `sorte.html?s=${f.id}` });
+  a.style.setProperty("--c", f.bg[0]);
+  a.style.setProperty("--c2", f.bg[1]);
+  a.style.setProperty("--k", f.ink);
+  a.append(
+    Object.assign(document.createElement("img"), { src: `media/${f.id}-kugeln.webp`, alt: alt(f), loading: "lazy", width: 928, height: 1152 }),
     Object.assign(document.createElement("span"), { textContent: f.name }),
   );
-  btn.addEventListener("click", () => { show(k); dlg.showModal(); });
-  li.append(btn);
+  li.append(a);
   return li;
 }));
-function show(k) {
-  cur = (k + N) % N;
-  const f = F[cur];
-  dlg.style.setProperty("--c", f.bg[0]);
-  dlg.style.setProperty("--k", f.ink);
-  Object.assign($("img", dlg), { src: `media/${f.id}.webp`, alt: alt(f) });
-  $("h3", dlg).textContent = f.name;
-  $(".line", dlg).textContent = f.line;
-  $(".pos", dlg).textContent = pad(cur + 1);
-}
-$(".d-prev").addEventListener("click", () => show(cur - 1));
-$(".d-next").addEventListener("click", () => show(cur + 1));
-dlg.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowLeft") show(cur - 1);
-  if (e.key === "ArrowRight") show(cur + 1);
-});
-dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+
+startMatcha($(".drink"));
 
 /* ---------- start ---------- */
 measure();
