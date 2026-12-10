@@ -24,8 +24,7 @@ Ein Doppelklick auf `index.html` funktioniert nicht, weil Browser JavaScript-Mod
 | Karte (Caffè, Matcha, Dolci in einem Abschnitt) | `data.js` → `caffe`, `matcha`, `dolci` |
 | Sortenbühne (Scroll-Übergang, Pfeile, Wischen, Autoplay), Sortenraster | `app.js` |
 | Eigene Seite pro Sorte (`sorte.html?s=pistazie`), Beschreibung aus `flavors[].text` | `sorte.html`, `sorte.js` |
-| Getränke-Animationen Cappuccino und Strawberry Matcha, gesteuert vom Scrollen (Zeitpläne in den Szenen, Scrolllänge `.drink` in `style.css`) | `drinks.js`, Bilder in `media/drinks/` |
-| Flüssigkeiten: Flüssigkeitsstränge, Tropfen, Glasfüllung, Dampf (WebGL2) | `fluid.js` |
+| Strawberry-Matcha-Film, gesteuert vom Scrollen (Scrolllänge `.drink` in `style.css`) | `drinks.js`, Bilder in `media/matcha/` |
 | Logo (Dalmatiner, nimmt die Textfarbe an), Favicon | `media/logo.svg` |
 | Abschnitt «Unterwegs» mit dem Kaffee-Velo | `index.html`, Foto `media/velo.webp` |
 | Gestaltung | `style.css` |
@@ -41,16 +40,13 @@ Pro Sorte liegen in `media/` vier WebP-Dateien mit gleichem Format (928 × 1152)
 
 Die Startseite legt die Ebenen übereinander. Der Sortenname liegt hinter allen Ebenen. Beim Scrollen dreht sich die aktuelle Sorte nach rechts weg, während die nächste aus derselben Silhouette hervordreht. Die Reihenfolge in `flavors` folgt dem Farbverlauf Grün → Gelb → Creme → Weiss → Braun → Rot → Rosa → Pfirsich.
 
-### Getränke
+### Strawberry Matcha
 
-In `media/drinks/` liegen freigestellte Einzelteile: volles und leeres Glas (`glas-leer.webp` ist aus dem vollen Glas abgeleitet), Tassen, Crema-Oberflächen, Eiswürfel (`eis-*`, aus dem Eiswürfel-Foto), Toppings und Bohnen.
+`media/matcha/000.webp` bis `153.webp` sind die Bilder des OpenArt-Clips (15 Bilder pro Sekunde, 1256 × 720). Die zwei harten Schnitte im Clip sind beim Erstellen geglättet: Nach dem ersten Schnitt ist die weitere Einstellung so vergrössert, dass das Glas gleich gross bleibt, und zoomt dann langsam zurück; beide Schnitte sind kurz überblendet. Die letzte Einstellung des Clips mit eingebrannter Schrift ist weggelassen.
 
-- Die Flüssigkeiten sind keine Bilder: `fluid.js` zeichnet sie als glänzende Stränge (eine Kette von Kapseln mit Tiefe), die sich in 3D um Glas oder Tasse winden, vorne eine aufreissende Kante haben, Tropfen abwerfen und dann durch die Öffnung hineinfliessen. Material pro Flüssigkeit (Farbe dick/dünn, Glanz, Kerne, Matcha-Korn, Milch-Streuung) steht in `MAT` in `drinks.js`.
-- Im Glas steigt der Pegel mit Wellen und Verwirbelung; die neue Flüssigkeit sinkt in Schlieren in die Schicht darunter (Milch in die Erdbeere, Matcha in die Milch). Die Farben dafür stammen aus dem Foto des fertigen Glases.
-- Die Eiswürfel fallen mit einer kleinen Physik-Simulation: Sie prallen ab, stossen sich und schwimmen auf. Unter der Oberfläche nehmen sie die Farbe der Flüssigkeit an. Die Simulation wird beim Laden einmal berechnet, beim Scrollen nur nachgeschlagen.
-- Die Bühne bleibt stehen, solange man durch den Abschnitt scrollt: Scrollen ist die Zeit, rückwärts scrollen spult zurück. Die Zeit folgt dem Scrollen mit etwas Trägheit, damit es fliesst.
-- Cappuccino: Die Oberfläche steigt in der Tassenöffnung (`surfAt` in `drinks.js`). Das Herz breitet sich von der Mitte aus, dann steigt Dampf auf. Danach übernimmt die Draufsicht genau an der Crema und kippt flach.
-- Ohne WebGL2 zeigt die Matcha-Bühne das fertige Glas, die Cappuccino-Bühne läuft ohne Flüssigkeitsstränge.
+- Beim Scrollen durch den Abschnitt zeigt `drinks.js` das passende Bild auf einer Leinwand (wie `object-fit: cover`). Rückwärts scrollen spult zurück.
+- Am Ende erscheint der Name in der Schrift der Sortennamen hinter dem Glas: `glas.webp` ist das Glas aus dem letzten Bild, freigestellt, und liegt über dem Namen.
+- Mit reduzierter Bewegung steht sofort das fertige Glas mit Namen da.
 
 Eine neue Sorte braucht ein Foto im gleichen Stil (zwei Kugeln mittig, einfarbiger Hintergrund, schwebende Zutaten). Das Foto wird freigestellt (z. B. mit rembg/BiRefNet), in die drei Ebenen zerlegt und dann in `data.js` eingetragen. `bg` und `box` werden aus dem Foto gemessen.
 

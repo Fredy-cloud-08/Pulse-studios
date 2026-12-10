@@ -36,7 +36,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; line-height
 .top nav { margin-left: auto; display: flex; gap: clamp(14px, 2.4vw, 28px); font-size: 15px; }
 .top nav a { text-decoration: none; padding: 6px 0; }
 .top nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
-@media (max-width: 560px) { .top nav a:nth-child(3), .top nav a:nth-child(4) { display: none; } .logo .word { display: none; } .logo .mark { width: 38px; height: 38px; } }
+@media (max-width: 560px) { .top nav a:nth-child(3) { display: none; } .logo .word { display: none; } .logo .mark { width: 38px; height: 38px; } }
 
 /* ---------- hero stage ---------- */
 .stage { position: relative; height: 100svh; /* JS sets the scroll length */ }
@@ -135,34 +135,17 @@ section h2 { font-size: clamp(52px, 9vw, 120px); }
   mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 7%, #000 93%, transparent);
   -webkit-mask-composite: source-in; mask-composite: intersect; }
 
-/* ---------- drink stages (drinks.js) ---------- */
-/* pinned stage: the section is long, the stage stays while its scroll drives the scene */
-.drink { position: relative; height: calc(100svh + 280vh); padding: 0 !important; color: var(--k, #1f2b0c); --dfh: min(90svh, 140vw); }
-.dpin { position: sticky; top: 0; height: 100svh; overflow: hidden; background: radial-gradient(110% 85% at 50% 58%, var(--c1) 0%, var(--c1) 30%, var(--c2) 100%); }
-.drink.matcha { --c1: #b9cc8e; --c2: #7c905c; }
-.drink.cappu { --c1: #5a3a26; --c2: #1c110a; --k: #3a2111; }
-.drink .kicker { top: calc(env(safe-area-inset-top) + 74px); }
-.dframe { position: absolute; left: 50%; top: 53%; height: var(--dfh); aspect-ratio: 928 / 1152; transform: translate(-50%, -50%); perspective: 1600px; z-index: 1; }
-.dframe > *, .d-side > * { position: absolute; }
-.d-full, .d-side, .d-open { inset: 0; width: 100%; height: 100%; }
-.d-full { z-index: 2; } .d-open { z-index: 3; } .d-side { z-index: 2; } .d-topview { z-index: 3; transform-origin: 50% 49.4%; opacity: 0; }
-.d-top { left: 0; top: 0; height: auto; will-change: transform, opacity; opacity: 0; }
-/* full-cup surface box; drinks.js moves and scales it down to the current level */
-.d-open > .d-surf { position: absolute; left: 27.37%; top: 36.53%; width: 45.26%; height: 18.96%; border-radius: 50%; object-fit: cover; opacity: 0; will-change: transform; }
-.d-side img, .d-full { width: 100%; height: 100%; }
-/* liquid layers (fluid.js): one behind the glass or cup, one in front; each covers the whole screen */
-.dframe > .liquid { left: calc(50% - 50vw); top: calc(50% - 53svh); width: 100vw; height: 100svh; pointer-events: none; }
-.liquid.back { z-index: 1; } .liquid.front { z-index: 4; }
-.d-fallback { display: none; } .no-gl .d-fallback { display: block; }
-.drink .shadow { left: 32%; width: 36%; top: 85%; height: 4%; }
-/* name sits behind the drink, centred on it */
-.drink-name { position: absolute; left: 50%; top: calc(53% + .05 * var(--dfh)); translate: -50% -52%; white-space: nowrap; text-align: center; z-index: 0;
+/* ---------- matcha film (drinks.js): pinned while its scroll plays the frames ---------- */
+.drink { position: relative; height: calc(100svh + 300vh); padding: 0 !important; color: #1f2b0c; }
+.dpin { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #8fa56b; }
+.film, .cut { position: absolute; inset: 0; width: 100%; height: 100%; }
+.film { z-index: 0; }
+.cut { z-index: 2; object-fit: cover; opacity: 0; pointer-events: none; }
+/* the name sits behind the glass, in the same type as the flavour names */
+.drink-name { position: absolute; left: 50%; top: 58%; translate: -50% -50%; z-index: 1; white-space: nowrap; text-align: center;
   font-size: min(22svh, calc(170vw / 17)); line-height: .9; opacity: 0; will-change: transform, opacity; }
-.cappu .drink-name { font-size: min(30svh, calc(170vw / 10)); color: #3a2111; }
 @media (max-aspect-ratio: 4/5) {
-  .drink { --dfh: min(78svh, 150vw); }
-  .drink-name { font-size: min(13svh, calc(185vw / 10)); top: 27%; }
-  .cappu .drink-name { font-size: min(14svh, calc(170vw / 10)); top: 24%; }
+  .drink-name { font-size: min(13svh, calc(185vw / 10)); top: 23%; }
   .drink-name span { display: block; }
 }
 
