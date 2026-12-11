@@ -22,7 +22,8 @@ Ein Doppelklick auf `index.html` funktioniert nicht, weil Browser JavaScript-Mod
 | Sorten: Reihenfolge, Name, Satz, Hintergrund- und Schriftfarbe, Lage der Kugeln, freigegeben | `data.js` → `flavors` |
 | Gelato zum Mitnehmen (Grössen, Preise, Bestelllink) | `data.js` → `takeaway` |
 | Karte (Caffè, Matcha, Dolci in einem Abschnitt) | `data.js` → `caffe`, `matcha`, `dolci` |
-| Sortenbühne (Scroll-Übergang, Pfeile, Wischen, Autoplay), Sortenraster | `app.js` |
+| Start: drehender Kugelring, öffnet sich beim Scrollen (Scrolllänge `INTRO` in `app.js` und `.probe` in `style.css`) | `index.html`, `app.js`, Bilder in `media/ring/` |
+| Sortenbühne (Scroll-Übergang, Pfeile, Wischen, Autoplay im Kreis), Sortenraster | `app.js` |
 | Eigene Seite pro Sorte (`sorte.html?s=pistazie`), Beschreibung aus `flavors[].text` | `sorte.html`, `sorte.js` |
 | Strawberry-Matcha-Film, gesteuert vom Scrollen (Scrolllänge `.drink` in `style.css`) | `drinks.js`, Bilder in `media/matcha/` |
 | Logo (Dalmatiner, nimmt die Textfarbe an), Favicon | `media/logo.svg` |
@@ -39,6 +40,10 @@ Pro Sorte liegen in `media/` vier WebP-Dateien mit gleichem Format (928 × 1152)
 - `<id>-vorne.webp`: unscharfe Zutaten im Vordergrund
 
 Die Startseite legt die Ebenen übereinander. Der Sortenname liegt hinter allen Ebenen. Beim Scrollen dreht sich die aktuelle Sorte nach rechts weg, während die nächste aus derselben Silhouette hervordreht. Die Reihenfolge in `flavors` folgt dem Farbverlauf Grün → Gelb → Creme → Weiss → Braun → Rot → Rosa → Pfirsich.
+
+### Kugelring am Start
+
+`media/ring/<id>.webp` sind die neun Kugelpaare aus dem Ringbild des Kunden, freigestellt und einzeln zugeschnitten; ihre Lage steht direkt im `style` der Bilder in `index.html`. Der Ring dreht sich mit CSS von selbst (90 s pro Umdrehung), jedes Kugelpaar dreht sich gleich stark zurück und bleibt so aufrecht. Der Farbverlauf dahinter ist ein langsam drehender Farbkreis in den Farben des Bildes. Beim Scrollen wird der Ring grösser und blendet aus, darunter erscheint die erste Sorte. Bleibt man mittendrin stehen, läuft der Übergang zu Ende; ein Tippen auf den Ring öffnet ihn ebenfalls. Bei reduzierter Bewegung dreht sich nichts.
 
 ### Strawberry Matcha
 

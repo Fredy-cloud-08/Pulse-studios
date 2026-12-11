@@ -69,6 +69,36 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; line-height
 .btn.line { border: 1.5px solid currentColor; background: color-mix(in srgb, var(--bg-in) 35%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .where { margin: 0; font-size: 13px; letter-spacing: .04em; opacity: .85; }
 
+/* intro: the ring of scoops turns on its own until the visitor scrolls, then opens up onto the first flavour */
+.probe { position: absolute; top: 0; height: 90vh; width: 0; visibility: hidden; } /* JS reads the intro scroll length from it */
+.intro { position: absolute; inset: 0; z-index: 15; overflow: hidden; display: grid; place-items: center; color: #3b2a1c; background: #f6dfb4; }
+.ibg { position: absolute; inset: 0; will-change: opacity; }
+.ibg i { position: absolute; left: 50%; top: 50%; width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax; border-radius: 50%;
+  background: conic-gradient(#fbe6bd, #fbd35e 45deg, #f9a45c 85deg, #f38c86 115deg, #e35b72 140deg, #b72c42 165deg, #6d2517 198deg,
+    #5b3426 220deg, #a08d78 250deg, #d3c8bd 276deg, #ccc89c 300deg, #b3bf68 322deg, #ece0ae 346deg, #fbe6bd);
+  animation: spin 90s linear infinite; }
+.ibg i + i { opacity: .5; animation-duration: 140s; animation-direction: reverse; rotate: 120deg; }
+/* the light middle of the photo */
+.ibg::after { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(closest-side, rgb(252 236 204 / .95), rgb(250 228 190 / .7) 45%, rgb(250 228 190 / 0) 100%); }
+.ring { position: absolute; left: 50%; top: 50%; width: var(--rs); aspect-ratio: 1; margin: calc(var(--rs) / -2) 0 0 calc(var(--rs) / -2);
+  --rs: min(92svh, 92vw, 1100px); will-change: transform, opacity; }
+.spin { position: absolute; inset: 0; animation: spin 90s linear infinite; }
+/* every pair turns back as much as the ring turns, so the scoops stay upright while they orbit */
+.spin img { position: absolute; max-width: none; animation: spin 90s linear infinite reverse; user-select: none; -webkit-user-drag: none; }
+@keyframes spin { to { transform: rotate(1turn); } }
+.ihead { position: relative; text-align: center; display: grid; justify-items: center; gap: 4px; will-change: transform, opacity; }
+.ihead .mark { width: clamp(44px, 6vmin, 64px); height: clamp(44px, 6vmin, 64px); margin-bottom: 6px; }
+.iname { margin: 0; font: 400 clamp(52px, 11vmin, 132px)/.9 var(--serif); letter-spacing: -.02em; }
+.itag { margin: 8px 0 0; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+.hint { position: absolute; bottom: calc(26px + env(safe-area-inset-bottom)); left: 0; right: 0; margin: 0; text-align: center;
+  font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+.hint::after { content: ""; display: block; width: 1px; height: 34px; margin: 10px auto 0; background: currentColor; transform-origin: top;
+  animation: drip 2.2s ease-in-out infinite; }
+@keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+@media (max-aspect-ratio: 4/5) { .ring { --rs: min(124vw, 82svh); } }
+@media (prefers-reduced-motion: reduce) { .ibg i, .spin, .spin img, .hint::after { animation: none; } }
+
 /* portrait: name sits above the scoops so it stays readable, the scoops only cover its lower edge */
 @media (max-aspect-ratio: 4/5) {
   .pin { --fh: min(70svh, 150vw); --fy: 54%; --ny: 33%; }

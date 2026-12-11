@@ -72,11 +72,14 @@ $(".count").innerHTML = `<b>01</b> / ${pad(N)}`;
 
 /* ---------- scroll position ⇄ flavour index ---------- */
 const STEP = 65; // vh of scrolling per flavour change
-let top0 = 0, span = 1;
+const INTRO = 90; // vh of scrolling for the intro ring to open up (same as .probe in the CSS)
+let top0 = 0, span = 1, intro0 = 0, introH = 1;
 const measure = () => {
-  stage.style.height = `calc(100svh + ${(N - 1) * STEP}vh)`;
-  top0 = stage.offsetTop;
-  span = Math.max(1, stage.offsetHeight - pin.offsetHeight);
+  stage.style.height = `calc(100svh + ${INTRO + (N - 1) * STEP}vh)`;
+  intro0 = stage.offsetTop;
+  introH = $(".probe").offsetHeight;
+  top0 = intro0 + introH;
+  span = Math.max(1, stage.offsetHeight - pin.offsetHeight - introH);
 };
 const posF = () => (N < 2 ? 0 : clamp((scrollY - top0) / span) * (N - 1));
 const yFor = (k) => top0 + (span * k) / Math.max(1, N - 1);
@@ -151,6 +154,28 @@ function render(f) {
   }
 }
 
+/* ---------- intro: the ring grows past the screen edges and fades, the first flavour is underneath ---------- */
+const intro = $(".intro"), ring = $(".ring"), ihead = $(".ihead"), ibg = $(".ibg");
+function renderIntro() {
+  const p = clamp((scrollY - intro0) / introH), e = ease(p);
+  intro.style.visibility = p >= 1 ? "hidden" : "visible";
+  intro.style.pointerEvents = p > 0.5 ? "none" : "";
+  ring.style.transform = reduce.matches ? "none" : `scale(${1 + 1.5 * e}) rotate(${70 * e}deg)`;
+  ring.style.opacity = 1 - ease(clamp((p - 0.2) / 0.55));
+  ihead.style.transform = reduce.matches ? "none" : `translateY(${-14 * e}vh) scale(${1 - 0.15 * e})`;
+  ihead.style.opacity = 1 - clamp(p * 2.5);
+  $(".hint").style.opacity = 1 - clamp(p * 5);
+  ibg.style.opacity = 1 - ease(clamp((p - 0.25) / 0.6));
+  namesEl.style.opacity = ease(clamp((p - 0.45) / 0.5)); // the flavour name only after the intro title has gone
+  intro.style.background = p > 0 ? "transparent" : "";
+  frame.style.scale = 0.8 + 0.2 * ease(clamp((p - 0.3) / 0.7)); // the first scoops grow into place behind the ring
+}
+
+// a tap on the ring, or keyboard focus reaching the stage controls, opens the intro
+const openIntro = () => { if (scrollY < top0 - 2) { tw = { k: 0, y0: scrollY, y: top0, t0: performance.now(), dur: reduce.matches ? 1 : 1100 }; } };
+intro.addEventListener("click", openIntro);
+pin.addEventListener("focusin", openIntro);
+
 /* ---------- motion: scroll tweens, snapping, autoplay ---------- */
 let tw = null, lastY = -1, lastInput = performance.now(), dir = 1, touching = false, idleTimer = 0;
 const target = () => (tw ? tw.k : Math.round(posF()));
@@ -174,6 +199,7 @@ function loop(now) {
   if (scrollY !== lastY) {
     lastY = scrollY;
     if (inHero() || scrollY < top0 + span + innerHeight) render(posF());
+    renderIntro();
     $(".top").classList.toggle("solid", scrollY > top0 + span + innerHeight - 70);
   }
   requestAnimationFrame(loop);
@@ -188,7 +214,14 @@ addEventListener("scroll", () => {
   lastInput = performance.now();
   clearTimeout(idleTimer);
   idleTimer = setTimeout(() => {
-    if (tw || touching || !inHero() || scrollY < top0 - 2) return;
+    if (tw || touching) return;
+    if (scrollY > intro0 + 2 && scrollY < top0 - 2) {
+      if (reduce.matches) return;
+      const y = dir > 0 ? top0 : intro0;
+      tw = { k: 0, y0: scrollY, y, t0: performance.now(), dur: 700 + Math.abs(y - scrollY) * 0.4 };
+      return;
+    }
+    if (!inHero() || scrollY < top0 - 2) return;
     const f = posF(), u = f - Math.floor(f);
     if (u < 0.004 || u > 0.996) return;
     go(u < 0.12 ? Math.floor(f) : u > 0.88 ? Math.ceil(f) : dir > 0 ? Math.ceil(f) : Math.floor(f));
