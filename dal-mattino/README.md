@@ -28,6 +28,9 @@ Ein Doppelklick auf `index.html` funktioniert nicht, weil Browser JavaScript-Mod
 | Strawberry-Matcha-Film, gesteuert vom Scrollen (Scrolllänge `.drink` in `style.css`) | `drinks.js`, Bilder in `media/matcha/` |
 | Logo (Dalmatiner, nimmt die Textfarbe an), Favicon | `media/logo.svg` |
 | Abschnitt «Unterwegs» mit dem Kaffee-Velo | `index.html`, Foto `media/velo.webp` |
+| Impressum und Datenschutz (Entwurf mit Platzhaltern in [Klammern]) | `rechtliches.html` |
+| Vorschau beim Teilen (Bild, Titel, Text), Angaben für Google, Icon für den iPhone-Homescreen | `<head>` in `index.html`, `media/og.jpg`, `media/touch-icon.png` |
+| Bild neben der Karte (fertiges Glas aus dem Matcha-Film) | `media/matcha-glas.webp` |
 | Gestaltung | `style.css` |
 
 ### Bilder der Sorten
@@ -47,7 +50,7 @@ Die Startseite legt die Ebenen übereinander. Der Sortenname liegt hinter allen 
 
 ### Strawberry Matcha
 
-`media/matcha/000.webp` bis `306.webp` sind die Bilder des OpenArt-Clips (30 Bilder pro Sekunde). Jedes Bild ist mit dem KI-Upscaler Real-ESRGAN (`realesr-general-x4v3`) vierfach hochgerechnet und dann auf 1920 × 1100 verkleinert; das entfernt auch die Kompressionsspuren des Clips. Zusammen rund 20 MB. Sie laden erst, wenn man in die Nähe des Abschnitts scrollt. Die zwei harten Schnitte im Clip sind beim Erstellen geglättet: Nach dem ersten Schnitt ist die weitere Einstellung so vergrössert, dass das Glas gleich gross bleibt, und zoomt dann langsam zurück; beide Schnitte sind kurz überblendet. Die letzte Einstellung des Clips mit eingebrannter Schrift ist weggelassen.
+`media/matcha/000.webp` bis `306.webp` sind die Bilder des OpenArt-Clips (30 Bilder pro Sekunde). Jedes Bild ist mit dem KI-Upscaler Real-ESRGAN (`realesr-general-x4v3`) vierfach hochgerechnet und dann auf 1920 × 1100 verkleinert; das entfernt auch die Kompressionsspuren des Clips. Zusammen rund 20 MB. Sie laden erst, wenn man in die Nähe des Abschnitts scrollt. Bei aktiviertem Datensparmodus oder langsamer Verbindung lädt die Seite stattdessen `media/matcha/s/` (1280 × 733, rund 10 MB). Die zwei harten Schnitte im Clip sind beim Erstellen geglättet: Nach dem ersten Schnitt ist die weitere Einstellung so vergrössert, dass das Glas gleich gross bleibt, und zoomt dann langsam zurück; beide Schnitte sind kurz überblendet. Die letzte Einstellung des Clips mit eingebrannter Schrift ist weggelassen.
 
 - Beim Scrollen durch den Abschnitt zeigt `drinks.js` das passende Bild auf einer Leinwand (wie `object-fit: cover`). Rückwärts scrollen spult zurück.
 - Am Ende erscheint der Name in der Schrift der Sortennamen hinter dem Glas: `glas.webp` ist das Glas aus dem letzten Bild, freigestellt, und liegt über dem Namen.
@@ -58,3 +61,10 @@ Eine neue Sorte braucht ein Foto im gleichen Stil (zwei Kugeln mittig, einfarbig
 Für die öffentliche Version `site.preview` auf `false` setzen. Dann verschwinden der Entwurfshinweis und alle Einträge ohne `confirmed: true`.
 
 Schriften: Instrument Serif und DM Sans liegen lokal in `fonts/`, unter der SIL Open Font License.
+
+## Vor dem Livegang
+
+- `<meta name="robots" content="noindex, nofollow">` in allen HTML-Dateien entfernen.
+- `og:image` und `og:url` in `index.html` als volle Adresse eintragen (z. B. `https://dalmattino.ch/media/og.jpg`).
+- Platzhalter in `rechtliches.html` ausfüllen, Text prüfen lassen.
+- In `data.js` `preview: false` setzen und nur bestätigte Sorten, Zeiten und Preise freigeben.

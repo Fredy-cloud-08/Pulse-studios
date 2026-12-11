@@ -129,7 +129,15 @@ section h2 { font-size: clamp(52px, 9vw, 120px); }
 .takeaway { margin: 32px 0 0; font-size: 15px; }
 
 /* ---------- karte: drinks and dolci in one calm list ---------- */
-.karte h2 { margin-bottom: clamp(28px, 4vw, 48px); }
+.karte .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 40px; margin-bottom: clamp(28px, 4vw, 48px); }
+/* the finished drink from the film next to the menu */
+.karte-body { display: grid; grid-template-columns: minmax(0, 1fr) clamp(200px, 22vw, 300px); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.karte-pic { position: relative; display: grid; place-items: center; padding: 28px 18% 56px; border-radius: 22px; background: radial-gradient(90% 70% at 50% 40%, #a5b882, #7d9459);
+  color: #1f2b0c; text-decoration: none; overflow: hidden; }
+.karte-pic img { width: 100%; height: auto; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.karte-pic:hover img { transform: translateY(-6px) rotate(-3deg); }
+.karte-pic span { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; font: 400 24px/1 var(--serif); }
+@media (max-width: 900px) { .karte-body { grid-template-columns: minmax(0, 1fr); } .karte-pic { max-width: 300px; } }
 .cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); }
 .items { list-style: none; margin: 0; padding: 0; }
 .items li { font: 400 clamp(26px, 2.6vw, 36px)/1.15 var(--serif); padding: 12px 0; border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
@@ -142,6 +150,8 @@ section h2 { font-size: clamp(52px, 9vw, 120px); }
 .cols p { margin: 0 0 16px; }
 .addr { font: 400 clamp(28px, 3vw, 40px)/1.15 var(--serif); }
 .besuch .btn.solid { background: #26310f; color: #e4e9c9; }
+.besuch .addr a { text-decoration: none; }
+.besuch .btn.line { background: transparent; }
 .hours-list { display: grid; grid-template-columns: auto 1fr; gap: 4px 20px; margin: 0; }
 .hours-list dd { margin: 0; }
 .front { margin: 40px 0 0; } .front img { border-radius: 18px; }
@@ -150,6 +160,19 @@ section h2 { font-size: clamp(52px, 9vw, 120px); }
 .foot { padding: 32px clamp(18px, 5vw, 64px) calc(32px + env(safe-area-inset-bottom)); font-size: 13px; background: var(--espresso); color: #d9cabb; }
 .foot p { margin: 4px 0; }
 .foot .mark { display: block; width: 52px; height: 52px; margin-bottom: 16px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 18px 0 14px; font-size: 15px; }
+.foot-links a { text-decoration: none; padding: 6px 0; }
+.foot-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- rechtliches.html ---------- */
+.legal { max-width: 720px; margin: 0 auto; padding: 120px clamp(18px, 5vw, 40px) 80px; }
+.legal h1, .legal h2 { font-size: clamp(44px, 7vw, 72px); margin: 0 0 24px; }
+.legal section { padding: 0; scroll-margin-top: 96px; }
+.legal section + section { margin-top: 72px; }
+.legal h3 { font: 600 15px/1.4 var(--sans); margin: 32px 0 6px; }
+.legal p { margin: 0 0 14px; }
+.legal-draft { font-size: 14px; border: 1px solid currentColor; border-radius: 12px; padding: 10px 14px; opacity: .75; margin-bottom: 48px !important; }
+.legal-date { margin-top: 32px !important; opacity: .7; font-size: 14px; }
 
 /* ---------- unterwegs: the coffee bike ---------- */
 .unterwegs { background: #f0e2cc; color: #3a2414; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
@@ -180,8 +203,11 @@ section h2 { font-size: clamp(52px, 9vw, 120px); }
   font-size: 13.2cqw; line-height: .88; opacity: 0; will-change: transform, opacity; }
 @media (max-aspect-ratio: 1/1) {
   .film-card { aspect-ratio: auto; width: 92vw; height: min(74svh, 128vw); }
-  .drink-name { font-size: 21cqw; top: 27%; }
-  .drink-name span { display: block; }
+  /* the glass is narrow and tall here: "Strawberry" above it, a large "Matcha" behind it, its ends beside the glass */
+  .drink-name { inset: 0; translate: none; }
+  .drink-name span { position: absolute; left: 50%; translate: -50% -50%; }
+  .drink-name span:first-child { top: 27%; font-size: 15cqw; }
+  .drink-name span:last-child { top: 60%; font-size: 31cqw; }
 }
 
 /* ---------- sorte.html: one flavour, ice cream left, text right ---------- */

@@ -5,9 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <title>Dal Mattino · Gelato, caffè e dolci · Luzern</title>
-  <meta name="description" content="Dal Mattino an der Hirschmattstrasse 28 in Luzern: Gelato, Caffè und Dolci.">
+  <meta name="description" content="Dal Mattino an der Hirschmattstrasse 28 in Luzern: Gelato, Caffè, Matcha und Dolci. Mit dem Kaffee-Velo auch unterwegs.">
   <meta name="theme-color" content="#d5deac">
   <link rel="icon" href="media/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="media/touch-icon.png">
+  <!-- Vorschau beim Teilen (WhatsApp, Instagram, iMessage). Beim Livegang og:image und og:url als volle Adresse eintragen. -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_CH">
+  <meta property="og:title" content="Dal Mattino · Gelato, caffè e dolci · Luzern">
+  <meta property="og:description" content="Gelato, Caffè und Dolci an der Hirschmattstrasse 28 in Luzern. Mit dem Kaffee-Velo auch unterwegs.">
+  <meta property="og:image" content="media/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "IceCreamShop", "name": "Dal Mattino",
+   "address": {"@type": "PostalAddress", "streetAddress": "Hirschmattstrasse 28", "postalCode": "6003", "addressLocality": "Luzern", "addressCountry": "CH"},
+   "sameAs": ["https://www.instagram.com/dalmattino/"]}
+  </script>
   <link rel="preload" href="fonts/instrumentserif-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/dmsans-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/pistazie-kugeln.webp" as="image">
@@ -35,7 +50,8 @@
         <div class="frame" aria-hidden="true"><div class="shadow"></div></div>
 
         <p class="kicker">Dal Mattino · Gelato, caffè e dolci · Luzern</p>
-        <h1 class="sr-only" id="flavor-now" aria-live="polite">Pistazie</h1>
+        <h1 class="sr-only">Dal Mattino, Gelato, caffè e dolci in Luzern</h1>
+        <p class="sr-only" id="flavor-now" aria-live="polite">Pistazie</p>
 
         <div class="flip">
           <button class="arrow prev" type="button" aria-label="Vorherige Sorte">
@@ -95,11 +111,20 @@
     </section>
 
     <section class="karte" id="karte" aria-labelledby="karte-h">
-      <h2 id="karte-h">Karte</h2>
+      <div class="head">
+        <h2 id="karte-h">Karte</h2>
+        <p class="note" data-preview hidden>Preise und Beschreibungen folgen, sobald der Betrieb sie bestätigt.</p>
+      </div>
+      <div class="karte-body">
       <div class="cols3">
         <div><p class="eyebrow">Caffè</p><ul class="items" data-list="caffe"></ul></div>
         <div><p class="eyebrow">Matcha</p><ul class="items" data-list="matcha"></ul></div>
         <div><p class="eyebrow">Dolci</p><ul class="items" data-list="dolci"></ul></div>
+      </div>
+      <a class="karte-pic" href="#matcha" aria-label="Strawberry Matcha ansehen">
+        <img src="media/matcha-glas.webp" width="439" height="965" loading="lazy" decoding="async" alt="">
+        <span>Strawberry Matcha</span>
+      </a>
       </div>
     </section>
 
@@ -127,7 +152,8 @@
         </div>
         <div>
           <p class="eyebrow">Instagram</p>
-          <p><a data-insta target="_blank" rel="noopener">@dalmattino</a></p>
+          <p class="addr"><a data-insta target="_blank" rel="noopener">@dalmattino</a></p>
+          <a class="btn line" data-insta target="_blank" rel="noopener">Auf Instagram folgen</a>
         </div>
       </div>
       <figure class="front" data-storefront hidden><img alt=""></figure>
@@ -137,6 +163,11 @@
   <footer class="foot">
     <span class="mark" aria-hidden="true"></span>
     <p>Dal Mattino · Hirschmattstrasse 28 · 6003 Luzern</p>
+    <nav class="foot-links" aria-label="Weitere Seiten">
+      <a href="#sorten">Gelato</a><a href="#karte">Karte</a><a href="#besuch">Besuch</a>
+      <a data-insta target="_blank" rel="noopener">Instagram</a>
+      <a href="rechtliches.html#impressum">Impressum</a><a href="rechtliches.html#datenschutz">Datenschutz</a>
+    </nav>
     <p data-preview hidden>Website-Entwurf von PULSE social studio. Die Glace-Bilder sind KI-Beispielbilder, keine Aufnahmen des Lokals.</p>
   </footer>
 

@@ -2,7 +2,9 @@
    while the visitor scrolls through the pinned section; scrolling back plays them backwards. The shown frame
    follows the scroll with a little inertia so it stays fluid. At the end the name appears behind the glass:
    a cut-out of the glass from the last frame sits on top of the name. */
-const N = 307, SRC = (i) => `media/matcha/${String(i).padStart(3, "0")}.webp`;
+// with data saver on or a slow connection, a lighter set (1280 instead of 1920 wide, about half the data)
+const net = navigator.connection, light = !!net && (net.saveData || /(^|-)[23]g$/.test(net.effectiveType || ""));
+const N = 307, SRC = (i) => `media/matcha/${light ? "s/" : ""}${String(i).padStart(3, "0")}.webp`;
 const clamp = (x) => Math.min(1, Math.max(0, x));
 
 export function startDrinks() {
