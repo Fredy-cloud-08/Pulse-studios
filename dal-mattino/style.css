@@ -28,7 +28,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; line-height
 .top { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; gap: 14px;
   padding: calc(14px + env(safe-area-inset-top)) clamp(18px, 4vw, 40px) 14px; color: var(--ink); transition: background-color .3s, color .3s; }
 .top.solid { background: rgb(247 243 236 / .88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: var(--espresso); }
-.logo { font: 400 26px/1 var(--serif); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+.logo { font: 400 26px/1 var(--serif); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; transition: opacity .4s; }
+.top.on-intro .logo { opacity: 0; pointer-events: none; } /* the intro shows the name large in the middle */
 /* the Dalmatian mark takes the colour of the text around it */
 .mark { width: 34px; height: 34px; flex: none; background: currentColor;
   -webkit-mask: url(media/logo.svg) center / contain no-repeat; mask: url(media/logo.svg) center / contain no-repeat; }
@@ -82,7 +83,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; line-height
 .ibg::after { content: ""; position: absolute; inset: 0;
   background: radial-gradient(closest-side, rgb(252 236 204 / .95), rgb(250 228 190 / .7) 45%, rgb(250 228 190 / 0) 100%); }
 .ring { position: absolute; left: 50%; top: 50%; width: var(--rs); aspect-ratio: 1; margin: calc(var(--rs) / -2) 0 0 calc(var(--rs) / -2);
-  --rs: min(92svh, 92vw, 1100px); will-change: transform, opacity; }
+  --rs: min(80svh, 92vw, 1100px); /* leaves room for the scroll hint below */ will-change: transform, opacity; }
 .spin { position: absolute; inset: 0; animation: spin 90s linear infinite; }
 /* every pair turns back as much as the ring turns, so the scoops stay upright while they orbit */
 .spin img { position: absolute; max-width: none; animation: spin 90s linear infinite reverse; user-select: none; -webkit-user-drag: none; }
@@ -117,7 +118,7 @@ section h2 { font-size: clamp(52px, 9vw, 120px); }
 .sorten .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 40px; margin-bottom: clamp(28px, 4vw, 48px); }
 .note { margin: 0; font-size: 14px; opacity: .7; max-width: 36ch; }
 .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: clamp(10px, 1.6vw, 20px); }
-@media (min-width: 900px) { .grid { grid-template-columns: repeat(3, 1fr); } } /* 9 flavours = 3 × 3 */
+@media (min-width: 600px) { .grid { grid-template-columns: repeat(3, 1fr); } } /* 9 flavours = 3 × 3 */
 .card { display: block; text-decoration: none; border-radius: 18px; overflow: hidden; position: relative; color: var(--k);
   background: radial-gradient(110% 80% at 50% 45%, var(--c) 0%, var(--c) 25%, var(--c2) 100%); }
 .card img { width: 100%; height: auto; aspect-ratio: 928 / 1152; object-fit: cover; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
@@ -185,7 +186,7 @@ section h2 { font-size: clamp(52px, 9vw, 120px); }
 
 /* ---------- sorte.html: one flavour, ice cream left, text right ---------- */
 .sorte-page { min-height: 100svh; color: var(--ink);
-  background: radial-gradient(90% 110% at 30% 50%, var(--bg-in) 0%, var(--bg-in) 22%, var(--bg-out) 100%) fixed; }
+  background: radial-gradient(90% 110% at 30% 50%, var(--bg-in) 0%, var(--bg-in) 22%, var(--bg-out) 100%); } /* not fixed: iOS ignores it, and the gradient must reach the end of a long page */
 .sorte { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; overflow: hidden; }
 .sorte .art { position: relative; height: 100svh; }
 .sorte .frame { --fh: min(100svh, 70vw); height: var(--fh); top: 50%; left: 52%; }

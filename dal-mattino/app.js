@@ -159,6 +159,7 @@ const intro = $(".intro"), ring = $(".ring"), ihead = $(".ihead"), ibg = $(".ibg
 function renderIntro() {
   const p = clamp((scrollY - intro0) / introH), e = ease(p);
   intro.style.visibility = p >= 1 ? "hidden" : "visible";
+  $(".top").classList.toggle("on-intro", p < 0.35);
   intro.style.pointerEvents = p > 0.5 ? "none" : "";
   ring.style.transform = reduce.matches ? "none" : `scale(${1 + 1.5 * e}) rotate(${70 * e}deg)`;
   ring.style.opacity = 1 - ease(clamp((p - 0.2) / 0.55));
